@@ -1,4 +1,4 @@
-// Package eval is roadmap stage 4: run the agent against incident scenarios
+// Package eval is roadmap stage 2: run the agent against incident scenarios
 // with known root causes and measure how often it gets them right, and at
 // what cost.
 //
@@ -122,6 +122,9 @@ func LoadScenario(dir string) (Scenario, error) {
 	}
 	if c := sc.Expect.TriggeringChange; c != nil && (c.Service == "" || c.Version == "") {
 		return sc, fmt.Errorf("scenario %s: triggering_change needs both service and version (omit it if no change triggered the incident)", sc.Name)
+	}
+	if sc.Expect.RootCauseService == "" && (sc.Expect.TriggeringChange != nil || len(sc.Expect.AffectedServices) > 0) {
+		return sc, fmt.Errorf("scenario %s: an empty root_cause_service means no incident, so triggering_change and affected_services must be empty too", sc.Name)
 	}
 	if _, err := sc.NowTime(); err != nil {
 		return sc, fmt.Errorf("scenario %s: %w", sc.Name, err)

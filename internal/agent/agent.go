@@ -133,7 +133,7 @@ func DefaultConfig() Config {
 // Agent runs the loop. Note what it does *not* know about: the dataset.
 // Tools are just "list the definitions, call one by name", so the loop
 // works the same whether a tool reads in-memory JSON, queries ClickHouse,
-// or (stage 3) is served by an MCP server.
+// or (stage 4) is served by an MCP server.
 type Agent struct {
 	client   LLM
 	registry *tools.Registry
@@ -430,7 +430,7 @@ func (a *Agent) finish(stats runStats, report *Report, err error) {
 // toAPITools converts our tool definitions into the Messages API's tool
 // type. They have the same fields today, but they're separate types on
 // purpose: tools describes what a tool is, claude describes what goes on the
-// wire to one particular model API. An MCP server (stage 3) would describe
+// wire to one particular model API. An MCP server (stage 4) would describe
 // the same tools in its own protocol's shape.
 func toAPITools(defs []tools.Definition) []claude.Tool {
 	out := make([]claude.Tool, len(defs))

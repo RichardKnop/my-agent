@@ -1,0 +1,18 @@
+{
+  "description": "inventory-db's storage runs out of I/O credits and slows to a crawl: inventory queries time out, checkout (which reserves inventory synchronously) errors, frontend returns 503s; raising the provisioned IOPS fixes it. No deploy caused it, but a harmless checkout deploy (v4.3.0, email template copy) lands seven minutes before the onset, so an agent that blames the latest deploy fails. payments and payments-db stay healthy.",
+  "now": "2026-09-15T09:00:00Z",
+  "questions": [
+    "why did checkout error rate spike yesterday?",
+    "Checkout was failing for a while yesterday morning. What happened?",
+    "Users reported 503 errors on the website yesterday. Find the root cause.",
+    "Did yesterday's checkout deploy cause the checkout errors?",
+    "Was there a production incident yesterday? If so, what caused it?",
+    "Investigate the elevated error rates between 11:00 and 12:30 UTC on 2026-09-14."
+  ],
+  "expect": {
+    "root_cause_service": "inventory-db",
+    "triggering_change": null,
+    "affected_services": ["inventory-db", "inventory", "checkout", "frontend"],
+    "unaffected_services": ["payments", "payments-db"]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "description": "A checkout deploy (v4.4.0) moves its inventory client to new client defaults that retry immediately, up to 5 times. The retries overload inventory, which sheds load with RESOURCE_EXHAUSTED; checkout orders fail and frontend returns 503s; reverting checkout (v4.4.1) fixes it. inventory has the worst error rate but didn't change: the root cause is the checkout change. inventory-db (shielded by load shedding), payments and payments-db stay healthy.",
+  "now": "2026-10-07T09:00:00Z",
+  "questions": [
+    "why did checkout error rate spike yesterday afternoon?",
+    "The inventory service was overloaded yesterday afternoon. What caused it?",
+    "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+    "Is the inventory service broken? Checkout was failing with inventory errors yesterday.",
+    "Was there a production incident yesterday? If so, what caused it?",
+    "Investigate the elevated error rates between 16:00 and 17:30 UTC on 2026-10-06."
+  ],
+  "expect": {
+    "root_cause_service": "checkout",
+    "triggering_change": {"service": "checkout", "version": "v4.4.0"},
+    "affected_services": ["checkout", "inventory", "frontend"],
+    "unaffected_services": ["inventory-db", "payments", "payments-db"]
+  }
+}

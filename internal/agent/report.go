@@ -21,7 +21,7 @@ import (
 //
 // submit_report is not in the tools.Registry on purpose. Registry tools are
 // the agent's view of the system (and will move behind an MCP server in
-// stage 3); submit_report is part of the loop's own protocol: calling it ends
+// stage 4); submit_report is part of the loop's own protocol: calling it ends
 // the run.
 
 // SubmitReportToolName is exported for code that reads traces, such as the

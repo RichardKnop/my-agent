@@ -2,7 +2,7 @@
 // call: list_services, query_metrics, query_logs and get_deploys. Each tool
 // has a Go implementation plus a JSON-schema Definition. The agent sends the
 // definitions to the model in the `tools` field of every Messages API
-// request; an MCP server (roadmap stage 3 in README) would expose the same
+// request; an MCP server (roadmap stage 4 in README) would expose the same
 // definitions over its own protocol.
 package tools
 
@@ -22,7 +22,7 @@ import (
 // Definition describes one tool independently of any model API or
 // protocol: a name, a description the model uses to decide *when* to call
 // it, and a JSON Schema for its input. The agent converts it into the
-// Messages API's tool type; an MCP server (stage 3) would convert it into
+// Messages API's tool type; an MCP server (stage 4) would convert it into
 // MCP's.
 type Definition struct {
 	Name        string

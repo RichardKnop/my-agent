@@ -24,6 +24,11 @@ var payments = Expect{
 	UnaffectedServices: []string{"inventory", "inventory-db"},
 }
 
+// quietDay expects no incident: every service is a healthy control.
+var quietDay = Expect{
+	UnaffectedServices: []string{"frontend", "checkout", "payments", "inventory", "payments-db", "inventory-db"},
+}
+
 func TestGradeReport(t *testing.T) {
 	t.Parallel()
 
@@ -145,6 +150,33 @@ func TestGradeReport(t *testing.T) {
 			want:   Grade{RootCauseService: true, AffectedRecall: 1},
 		},
 		{
+			name:   "no incident expected and none reported",
+			expect: quietDay,
+			report: &agent.Report{RootCauseService: "", TriggeringChange: "", AffectedServices: []string{}},
+			want:   Grade{RootCauseService: true, TriggeringChange: true, AffectedRecall: 1, Pass: true},
+		},
+		{
+			// Models often write a placeholder instead of the empty string
+			// the schema asks for. The answer is still "nothing is wrong".
+			name:   "no incident, reported with placeholders",
+			expect: quietDay,
+			report: &agent.Report{RootCauseService: "None", TriggeringChange: "N/A."},
+			want:   Grade{RootCauseService: true, TriggeringChange: true, AffectedRecall: 1, Pass: true},
+		},
+		{
+			name:   "no incident, but a routine deploy blamed",
+			expect: quietDay,
+			report: &agent.Report{RootCauseService: "payments", TriggeringChange: "payments v2.14.0",
+				AffectedServices: []string{"payments", "checkout"}},
+			want: Grade{AffectedRecall: 1, WronglyAffected: []string{"checkout", "payments"}},
+		},
+		{
+			name:   "a placeholder root cause when there was an incident",
+			expect: payments,
+			report: &agent.Report{RootCauseService: "none", TriggeringChange: "v2.14.0"},
+			want:   Grade{TriggeringChange: true},
+		},
+		{
 			name:   "failed run",
 			expect: payments,
 			report: nil,
@@ -219,6 +251,11 @@ func TestLoadScenario(t *testing.T) {
 			wantErr: `invalid now "yesterday"`,
 		},
 		{
+			name:    "no incident but affected services",
+			json:    `{"now": "2026-08-24T09:00:00Z", "questions": ["why?"], "expect": {"affected_services": ["payments"]}}`,
+			wantErr: "empty root_cause_service means no incident",
+		},
+		{
 			name:    "missing data directory",
 			json:    `{"now": "2026-08-24T09:00:00Z", "questions": ["why?"], "data_dir": "nope"}`,
 			wantErr: "data directory",
@@ -268,15 +305,48 @@ func TestLoadScenariosFiltersAndSkipsOtherDirectories(t *testing.T) {
 	assert.ErrorContains(t, err, `no scenarios under`)
 }
 
-// The committed scenarios must load: a broken scenario.json should fail CI,
-// not the next (possibly slow, possibly paid) eval run.
+// The committed scenarios must load, and their expected answers must refer
+// to what's in their datasets: a typo in scenario.json ("inventory_db", a
+// version no service shipped) should fail CI, not quietly fail every run of
+// the next (possibly slow, possibly paid) eval.
 func TestCommittedScenariosAreValid(t *testing.T) {
 	t.Parallel()
 	scenarios, err := LoadScenarios(filepath.Join("..", "..", "evals"), "")
 	require.NoError(t, err)
+	require.GreaterOrEqual(t, len(scenarios), 4)
 	for _, sc := range scenarios {
-		assert.NotEmpty(t, sc.Description, sc.Name)
-		assert.NotEmpty(t, sc.Expect.RootCauseService, sc.Name)
+		t.Run(sc.Name, func(t *testing.T) {
+			t.Parallel()
+			assert.NotEmpty(t, sc.Description)
+			store, err := data.Load(sc.DataPath())
+			require.NoError(t, err)
+
+			services := map[string]bool{}
+			for _, s := range store.Services {
+				services[s.Name] = true
+			}
+			exp := sc.Expect
+			if exp.RootCauseService != "" {
+				assert.True(t, services[exp.RootCauseService], "root_cause_service %q", exp.RootCauseService)
+			}
+			for _, s := range append(append([]string{}, exp.AffectedServices...), exp.UnaffectedServices...) {
+				assert.True(t, services[s], "service %q", s)
+			}
+			if c := exp.TriggeringChange; c != nil {
+				found := false
+				for _, d := range store.Deploys {
+					found = found || d.Service == c.Service && d.Version == c.Version
+				}
+				assert.True(t, found, "triggering_change %s %s is in the deploy history", c.Service, c.Version)
+			}
+
+			// "Yesterday", relative to now, must be a day with data.
+			now, err := sc.NowTime()
+			require.NoError(t, err)
+			yesterday := now.AddDate(0, 0, -1).Format("2006-01-02")
+			require.NotEmpty(t, store.Logs)
+			assert.Equal(t, yesterday, store.Logs[0].TS[:10], "data is on the day before now")
+		})
 	}
 }
 
