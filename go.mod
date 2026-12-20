@@ -1,4 +1,4 @@
-module github.com/richardknop/my-agent
+module github.com/richardknop/rca
 
 go 1.27
 

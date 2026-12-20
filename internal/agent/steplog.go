@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/richardknop/my-agent/internal/claude"
+	"github.com/richardknop/rca/internal/claude"
 )
 
 // stepLog narrates the agent loop in human-readable form as it runs, so you

@@ -1,4 +1,4 @@
-# my-agent — an incident-investigation agent, built to learn the moving parts
+# rca (Root Cause Agent) — an incident-investigation agent, built to learn the moving parts
 
 This is a learning project, not a product. The goal is to hand-build every layer of a
 tool-using LLM agent — no agent framework, no SDK — so each moving part is visible and you

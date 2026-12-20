@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/richardknop/my-agent/internal/agent"
-	"github.com/richardknop/my-agent/internal/claude"
-	"github.com/richardknop/my-agent/internal/data"
+	"github.com/richardknop/rca/internal/agent"
+	"github.com/richardknop/rca/internal/claude"
+	"github.com/richardknop/rca/internal/data"
 )
 
 var payments = Expect{

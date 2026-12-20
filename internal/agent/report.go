@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/richardknop/my-agent/internal/claude"
+	"github.com/richardknop/rca/internal/claude"
 )
 
 // The agent's answer is a structured Report, submitted by calling the
