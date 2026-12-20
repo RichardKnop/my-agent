@@ -331,6 +331,31 @@ There are four, and each one breaks a shortcut that would pass the others:
 | `checkout-retry-storm` | a checkout deploy changes how it retries inventory calls and overloads a healthy inventory | blaming the service with the worst metrics |
 | `quiet-day` | routine deploys and background errors, no incident | finding a cause because the question presumes one |
 
+**Baseline across all four** (qwen3-coder, `-repeat 3`, 69 runs, results committed in
+`evals/results/`):
+
+```
+                 scenario   pass  root cause  change  affected  budget out  turns   time
+    payments-pool-timeout  17/18       17/18   17/18       93%           0    5.4    53s
+     checkout-retry-storm   4/18        4/18   17/18       91%           1    6.2    65s
+  inventory-db-saturation   0/18        0/18    0/18       82%           0    6.1    57s
+                quiet-day   0/15        0/15    0/15      100%           3    6.3    58s
+```
+
+The prompt that scores 17/18 on the first incident passes 4 of the other 51 runs.
+The failures are consistent, not random:
+
+- **It blames the latest deploy.** In `inventory-db-saturation` every run named the harmless
+  checkout deploy as the trigger, 15 of them after querying inventory-db's metrics. On
+  `quiet-day` all 15 runs found an incident that didn't happen, 13 of them pinning it on
+  the routine payments deploy, reading baseline noise as a spike (in one, "0.46%"
+  starting two hours before the deploy).
+- **It names the loudest service.** In `checkout-retry-storm` 17 of 18 runs identified the
+  checkout deploy as the trigger, and 13 still put inventory, the overloaded service, in
+  `root_cause_service`, even after its description was clarified.
+
+That's the starting point for stage 3 (skills).
+
 The expected answers are in each `scenario.json` (and must never reach a prompt, tool
 description or skill). The datasets come from one generator, `scripts/gen_data.py`: the
 system is the same every day, and each scenario is a definition of what happens to it.
