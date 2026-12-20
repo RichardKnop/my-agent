@@ -21,7 +21,7 @@ import (
 //
 // submit_report is not in the tools.Registry on purpose. Registry tools are
 // the agent's view of the system (and will move behind an MCP server in
-// stage 3); submit_report is part of the loop's own protocol: calling it ends
+// stage 4); submit_report is part of the loop's own protocol: calling it ends
 // the run.
 
 // SubmitReportToolName is exported for code that reads traces, such as the
@@ -59,8 +59,10 @@ var submitReportTool = claude.Tool{
 			},
 			"root_cause_service": map[string]any{
 				"type": "string",
-				"description": "Name of the service where the problem originated, exactly as " +
-					"list_services returns it. Empty string if you found no incident.",
+				"description": "Name of the service where the chain of failures started, exactly as " +
+					"list_services returns it. This may not be the service with the worst errors: " +
+					"a service can fail because of what another service did to it. Empty string if " +
+					"you found no incident.",
 			},
 			"triggering_change": map[string]any{
 				"type": "string",

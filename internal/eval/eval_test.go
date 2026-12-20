@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -22,6 +23,11 @@ var payments = Expect{
 	TriggeringChange:   &Change{Service: "payments", Version: "v2.14.0"},
 	AffectedServices:   []string{"payments", "checkout", "frontend"},
 	UnaffectedServices: []string{"inventory", "inventory-db"},
+}
+
+// quietDay expects no incident: every service is a healthy control.
+var quietDay = Expect{
+	UnaffectedServices: []string{"frontend", "checkout", "payments", "inventory", "payments-db", "inventory-db"},
 }
 
 func TestGradeReport(t *testing.T) {
@@ -145,6 +151,33 @@ func TestGradeReport(t *testing.T) {
 			want:   Grade{RootCauseService: true, AffectedRecall: 1},
 		},
 		{
+			name:   "no incident expected and none reported",
+			expect: quietDay,
+			report: &agent.Report{RootCauseService: "", TriggeringChange: "", AffectedServices: []string{}},
+			want:   Grade{RootCauseService: true, TriggeringChange: true, AffectedRecall: 1, Pass: true},
+		},
+		{
+			// Models often write a placeholder instead of the empty string
+			// the schema asks for. The answer is still "nothing is wrong".
+			name:   "no incident, reported with placeholders",
+			expect: quietDay,
+			report: &agent.Report{RootCauseService: "None", TriggeringChange: "N/A."},
+			want:   Grade{RootCauseService: true, TriggeringChange: true, AffectedRecall: 1, Pass: true},
+		},
+		{
+			name:   "no incident, but a routine deploy blamed",
+			expect: quietDay,
+			report: &agent.Report{RootCauseService: "payments", TriggeringChange: "payments v2.14.0",
+				AffectedServices: []string{"payments", "checkout"}},
+			want: Grade{AffectedRecall: 1, WronglyAffected: []string{"checkout", "payments"}},
+		},
+		{
+			name:   "a placeholder root cause when there was an incident",
+			expect: payments,
+			report: &agent.Report{RootCauseService: "none", TriggeringChange: "v2.14.0"},
+			want:   Grade{TriggeringChange: true},
+		},
+		{
 			name:   "failed run",
 			expect: payments,
 			report: nil,
@@ -219,6 +252,11 @@ func TestLoadScenario(t *testing.T) {
 			wantErr: `invalid now "yesterday"`,
 		},
 		{
+			name:    "no incident but affected services",
+			json:    `{"now": "2026-08-24T09:00:00Z", "questions": ["why?"], "expect": {"affected_services": ["payments"]}}`,
+			wantErr: "empty root_cause_service means no incident",
+		},
+		{
 			name:    "missing data directory",
 			json:    `{"now": "2026-08-24T09:00:00Z", "questions": ["why?"], "data_dir": "nope"}`,
 			wantErr: "data directory",
@@ -268,15 +306,48 @@ func TestLoadScenariosFiltersAndSkipsOtherDirectories(t *testing.T) {
 	assert.ErrorContains(t, err, `no scenarios under`)
 }
 
-// The committed scenarios must load: a broken scenario.json should fail CI,
-// not the next (possibly slow, possibly paid) eval run.
+// The committed scenarios must load, and their expected answers must refer
+// to what's in their datasets: a typo in scenario.json ("inventory_db", a
+// version no service shipped) should fail CI, not quietly fail every run of
+// the next (possibly slow, possibly paid) eval.
 func TestCommittedScenariosAreValid(t *testing.T) {
 	t.Parallel()
 	scenarios, err := LoadScenarios(filepath.Join("..", "..", "evals"), "")
 	require.NoError(t, err)
+	require.GreaterOrEqual(t, len(scenarios), 4)
 	for _, sc := range scenarios {
-		assert.NotEmpty(t, sc.Description, sc.Name)
-		assert.NotEmpty(t, sc.Expect.RootCauseService, sc.Name)
+		t.Run(sc.Name, func(t *testing.T) {
+			t.Parallel()
+			assert.NotEmpty(t, sc.Description)
+			store, err := data.Load(sc.DataPath())
+			require.NoError(t, err)
+
+			services := map[string]bool{}
+			for _, s := range store.Services {
+				services[s.Name] = true
+			}
+			exp := sc.Expect
+			if exp.RootCauseService != "" {
+				assert.True(t, services[exp.RootCauseService], "root_cause_service %q", exp.RootCauseService)
+			}
+			for _, s := range append(append([]string{}, exp.AffectedServices...), exp.UnaffectedServices...) {
+				assert.True(t, services[s], "service %q", s)
+			}
+			if c := exp.TriggeringChange; c != nil {
+				found := false
+				for _, d := range store.Deploys {
+					found = found || d.Service == c.Service && d.Version == c.Version
+				}
+				assert.True(t, found, "triggering_change %s %s is in the deploy history", c.Service, c.Version)
+			}
+
+			// "Yesterday", relative to now, must be a day with data.
+			now, err := sc.NowTime()
+			require.NoError(t, err)
+			yesterday := now.AddDate(0, 0, -1).Format("2006-01-02")
+			require.NotEmpty(t, store.Logs)
+			assert.Equal(t, yesterday, store.Logs[0].TS[:10], "data is on the day before now")
+		})
 	}
 }
 
@@ -435,4 +506,31 @@ func TestRunnerStopsWhenTheModelIsUnavailable(t *testing.T) {
 	require.Len(t, results, 1, "no runs after the failing one")
 	assert.True(t, results[0].Stats.ModelError)
 	assert.Equal(t, 1, llm.calls)
+}
+
+// A malformed-output error is a failed API call too, but the model failed,
+// not the server: the run is recorded as a failure and the eval goes on.
+func TestRunnerContinuesAfterMalformedModelOutput(t *testing.T) {
+	t.Parallel()
+
+	sc, err := LoadScenario(filepath.Join("..", "..", "evals", "payments-pool-timeout"))
+	require.NoError(t, err)
+	sc.Questions = sc.Questions[:2]
+	llm := &scriptedLLM{t: t, replies: []scriptedReply{
+		{err: fmt.Errorf("messages api error (status 500): XML syntax error: %w", claude.ErrMalformedOutput)},
+		toolUse("c1", agent.SubmitReportToolName, `{"summary": "pool timeout", "root_cause_service": "payments",
+			"triggering_change": "payments v2.14.0", "affected_services": ["payments"], "evidence": ["x"],
+			"confidence": "high", "confidence_reason": "x", "recommended_action": "x"}`),
+	}}
+	runner := &Runner{LLM: llm, Config: agent.DefaultConfig(), TraceDir: t.TempDir()}
+
+	results, err := runner.RunScenario(context.Background(), sc, 1, nil)
+
+	require.NoError(t, err)
+	require.Len(t, results, 2, "the eval went on to the next question")
+	assert.True(t, results[0].Stats.MalformedOutput)
+	assert.False(t, results[0].Stats.ModelError)
+	assert.Contains(t, results[0].Error, "XML syntax error")
+	assert.False(t, results[0].Grade.Pass)
+	assert.Empty(t, results[1].Error)
 }

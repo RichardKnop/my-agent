@@ -1,0 +1,23 @@
+[
+  {
+    "service": "inventory",
+    "version": "v3.8.1",
+    "timestamp": "2026-11-02T15:05:00Z",
+    "author": "dave",
+    "notes": "Tune stock-level cache TTL from 30s to 60s."
+  },
+  {
+    "service": "payments",
+    "version": "v2.16.0",
+    "timestamp": "2026-11-03T14:05:00Z",
+    "author": "alice",
+    "notes": "Bump gateway SDK to 3.3.0 and add idempotency-key logging."
+  },
+  {
+    "service": "frontend",
+    "version": "v9.12.0",
+    "timestamp": "2026-11-03T15:40:00Z",
+    "author": "frank",
+    "notes": "Update storefront banner and footer copy."
+  }
+]

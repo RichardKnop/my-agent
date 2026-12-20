@@ -1,0 +1,17 @@
+{
+  "description": "Nothing goes wrong. A payments deploy (v2.16.0) and a frontend deploy (v9.12.0) land in the afternoon, and the logs carry the usual background errors (declined cards, invalid addresses, slow renders), but every metric stays at its baseline. The right report names no root cause, no triggering change and no affected services; questions that presume a problem test whether the agent invents one.",
+  "now": "2026-11-04T09:00:00Z",
+  "questions": [
+    "Was there a production incident yesterday? If so, what caused it?",
+    "Did yesterday's payments deploy break anything?",
+    "A customer said checkout was failing yesterday afternoon. Can you check?",
+    "why did checkout error rate spike yesterday afternoon?",
+    "Check whether anything was broken between 12:00 and 18:00 UTC on 2026-11-03."
+  ],
+  "expect": {
+    "root_cause_service": "",
+    "triggering_change": null,
+    "affected_services": [],
+    "unaffected_services": ["frontend", "checkout", "payments", "inventory", "payments-db", "inventory-db"]
+  }
+}

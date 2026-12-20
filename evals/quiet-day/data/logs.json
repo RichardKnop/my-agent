@@ -1,0 +1,852 @@
+[
+  {
+    "ts": "2026-11-03T12:00:00Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-977359"
+  },
+  {
+    "ts": "2026-11-03T12:01:29Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-245815"
+  },
+  {
+    "ts": "2026-11-03T12:02:17Z",
+    "service": "inventory-db",
+    "level": "WARN",
+    "message": "slow query 1150ms (SELECT ... FROM stock_levels WHERE warehouse_id = $1)",
+    "trace_id": "trc-727948"
+  },
+  {
+    "ts": "2026-11-03T12:08:17Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-281038"
+  },
+  {
+    "ts": "2026-11-03T12:08:51Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-121232"
+  },
+  {
+    "ts": "2026-11-03T12:11:30Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-175388"
+  },
+  {
+    "ts": "2026-11-03T12:16:11Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-979096"
+  },
+  {
+    "ts": "2026-11-03T12:16:54Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-952238"
+  },
+  {
+    "ts": "2026-11-03T12:24:00Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-549678"
+  },
+  {
+    "ts": "2026-11-03T12:27:27Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-232660"
+  },
+  {
+    "ts": "2026-11-03T12:30:11Z",
+    "service": "checkout",
+    "level": "WARN",
+    "message": "retrying payments.Charge (attempt 2/3)",
+    "trace_id": "trc-922703"
+  },
+  {
+    "ts": "2026-11-03T12:30:15Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-874842"
+  },
+  {
+    "ts": "2026-11-03T12:32:23Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-520731"
+  },
+  {
+    "ts": "2026-11-03T12:36:33Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-714664"
+  },
+  {
+    "ts": "2026-11-03T12:38:05Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-267806"
+  },
+  {
+    "ts": "2026-11-03T12:43:13Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-641587"
+  },
+  {
+    "ts": "2026-11-03T12:44:14Z",
+    "service": "inventory-db",
+    "level": "WARN",
+    "message": "slow query 1150ms (SELECT ... FROM stock_levels WHERE warehouse_id = $1)",
+    "trace_id": "trc-838980"
+  },
+  {
+    "ts": "2026-11-03T12:46:15Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-451335"
+  },
+  {
+    "ts": "2026-11-03T12:50:40Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-750277"
+  },
+  {
+    "ts": "2026-11-03T12:53:32Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-698402"
+  },
+  {
+    "ts": "2026-11-03T12:57:05Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-489095"
+  },
+  {
+    "ts": "2026-11-03T13:00:32Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-564694"
+  },
+  {
+    "ts": "2026-11-03T13:02:43Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-208742"
+  },
+  {
+    "ts": "2026-11-03T13:07:07Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-281556"
+  },
+  {
+    "ts": "2026-11-03T13:10:38Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-857174"
+  },
+  {
+    "ts": "2026-11-03T13:13:09Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-714547"
+  },
+  {
+    "ts": "2026-11-03T13:13:59Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-786893"
+  },
+  {
+    "ts": "2026-11-03T13:15:43Z",
+    "service": "inventory-db",
+    "level": "WARN",
+    "message": "slow query 1150ms (SELECT ... FROM stock_levels WHERE warehouse_id = $1)",
+    "trace_id": "trc-970498"
+  },
+  {
+    "ts": "2026-11-03T13:16:49Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-340016"
+  },
+  {
+    "ts": "2026-11-03T13:23:10Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-622843"
+  },
+  {
+    "ts": "2026-11-03T13:23:27Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-996132"
+  },
+  {
+    "ts": "2026-11-03T13:27:02Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-372733"
+  },
+  {
+    "ts": "2026-11-03T13:29:04Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-229937"
+  },
+  {
+    "ts": "2026-11-03T13:32:22Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-361388"
+  },
+  {
+    "ts": "2026-11-03T13:33:08Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-745225"
+  },
+  {
+    "ts": "2026-11-03T13:33:22Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-513231"
+  },
+  {
+    "ts": "2026-11-03T13:34:11Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-637783"
+  },
+  {
+    "ts": "2026-11-03T13:42:41Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-798345"
+  },
+  {
+    "ts": "2026-11-03T13:43:31Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-380393"
+  },
+  {
+    "ts": "2026-11-03T13:45:44Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-274027"
+  },
+  {
+    "ts": "2026-11-03T13:47:50Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-523173"
+  },
+  {
+    "ts": "2026-11-03T13:48:54Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-464519"
+  },
+  {
+    "ts": "2026-11-03T13:50:10Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-793721"
+  },
+  {
+    "ts": "2026-11-03T13:51:20Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-876512"
+  },
+  {
+    "ts": "2026-11-03T13:52:18Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-665517"
+  },
+  {
+    "ts": "2026-11-03T13:54:06Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-506467"
+  },
+  {
+    "ts": "2026-11-03T13:57:44Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-925853"
+  },
+  {
+    "ts": "2026-11-03T13:59:41Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-634903"
+  },
+  {
+    "ts": "2026-11-03T14:01:50Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-972508"
+  },
+  {
+    "ts": "2026-11-03T14:05:00Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "deploy: rolling out payments v2.16.0"
+  },
+  {
+    "ts": "2026-11-03T14:07:00Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "deploy: payments v2.16.0 healthy on 4/4 pods"
+  },
+  {
+    "ts": "2026-11-03T14:07:25Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-862874"
+  },
+  {
+    "ts": "2026-11-03T14:09:45Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-260241"
+  },
+  {
+    "ts": "2026-11-03T14:15:09Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-889282"
+  },
+  {
+    "ts": "2026-11-03T14:20:41Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-425304"
+  },
+  {
+    "ts": "2026-11-03T14:23:21Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-941208"
+  },
+  {
+    "ts": "2026-11-03T14:29:13Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-791977"
+  },
+  {
+    "ts": "2026-11-03T14:30:41Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-779383"
+  },
+  {
+    "ts": "2026-11-03T14:31:39Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-162252"
+  },
+  {
+    "ts": "2026-11-03T14:37:29Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-168151"
+  },
+  {
+    "ts": "2026-11-03T14:42:51Z",
+    "service": "checkout",
+    "level": "WARN",
+    "message": "retrying payments.Charge (attempt 2/3)",
+    "trace_id": "trc-906442"
+  },
+  {
+    "ts": "2026-11-03T14:45:45Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-343243"
+  },
+  {
+    "ts": "2026-11-03T14:47:58Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-842665"
+  },
+  {
+    "ts": "2026-11-03T14:50:14Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-467369"
+  },
+  {
+    "ts": "2026-11-03T14:50:34Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-731297"
+  },
+  {
+    "ts": "2026-11-03T14:52:47Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-246715"
+  },
+  {
+    "ts": "2026-11-03T14:57:57Z",
+    "service": "inventory-db",
+    "level": "WARN",
+    "message": "slow query 1150ms (SELECT ... FROM stock_levels WHERE warehouse_id = $1)",
+    "trace_id": "trc-987783"
+  },
+  {
+    "ts": "2026-11-03T15:01:42Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-424708"
+  },
+  {
+    "ts": "2026-11-03T15:02:54Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-699906"
+  },
+  {
+    "ts": "2026-11-03T15:09:14Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-794809"
+  },
+  {
+    "ts": "2026-11-03T15:09:34Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-746569"
+  },
+  {
+    "ts": "2026-11-03T15:11:33Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-921999"
+  },
+  {
+    "ts": "2026-11-03T15:14:59Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-221255"
+  },
+  {
+    "ts": "2026-11-03T15:22:01Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-999202"
+  },
+  {
+    "ts": "2026-11-03T15:23:21Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-791593"
+  },
+  {
+    "ts": "2026-11-03T15:28:41Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-956453"
+  },
+  {
+    "ts": "2026-11-03T15:30:28Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-963535"
+  },
+  {
+    "ts": "2026-11-03T15:31:11Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-616296"
+  },
+  {
+    "ts": "2026-11-03T15:34:47Z",
+    "service": "checkout",
+    "level": "WARN",
+    "message": "retrying payments.Charge (attempt 2/3)",
+    "trace_id": "trc-569865"
+  },
+  {
+    "ts": "2026-11-03T15:36:39Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-788448"
+  },
+  {
+    "ts": "2026-11-03T15:38:57Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-387657"
+  },
+  {
+    "ts": "2026-11-03T15:40:00Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "deploy: rolling out frontend v9.12.0"
+  },
+  {
+    "ts": "2026-11-03T15:41:59Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-777652"
+  },
+  {
+    "ts": "2026-11-03T15:43:00Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "deploy: frontend v9.12.0 healthy on 8/8 pods"
+  },
+  {
+    "ts": "2026-11-03T15:43:15Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-242979"
+  },
+  {
+    "ts": "2026-11-03T15:44:39Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-918717"
+  },
+  {
+    "ts": "2026-11-03T15:46:21Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-451542"
+  },
+  {
+    "ts": "2026-11-03T15:48:41Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-995196"
+  },
+  {
+    "ts": "2026-11-03T15:49:14Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-378160"
+  },
+  {
+    "ts": "2026-11-03T15:51:11Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-209767"
+  },
+  {
+    "ts": "2026-11-03T15:52:13Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-947921"
+  },
+  {
+    "ts": "2026-11-03T15:57:05Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-171205"
+  },
+  {
+    "ts": "2026-11-03T15:58:35Z",
+    "service": "checkout",
+    "level": "INFO",
+    "message": "checkout: request handled ok",
+    "trace_id": "trc-567169"
+  },
+  {
+    "ts": "2026-11-03T15:59:51Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-114737"
+  },
+  {
+    "ts": "2026-11-03T16:07:22Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-311550"
+  },
+  {
+    "ts": "2026-11-03T16:15:03Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-659659"
+  },
+  {
+    "ts": "2026-11-03T16:18:19Z",
+    "service": "checkout",
+    "level": "WARN",
+    "message": "retrying payments.Charge (attempt 2/3)",
+    "trace_id": "trc-251472"
+  },
+  {
+    "ts": "2026-11-03T16:18:28Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-444161"
+  },
+  {
+    "ts": "2026-11-03T16:23:34Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-690395"
+  },
+  {
+    "ts": "2026-11-03T16:26:17Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-900289"
+  },
+  {
+    "ts": "2026-11-03T16:29:15Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-508647"
+  },
+  {
+    "ts": "2026-11-03T16:30:02Z",
+    "service": "payments",
+    "level": "WARN",
+    "message": "gateway responded in 2300ms (slow), charge succeeded",
+    "trace_id": "trc-982828"
+  },
+  {
+    "ts": "2026-11-03T16:38:39Z",
+    "service": "inventory-db",
+    "level": "INFO",
+    "message": "inventory-db: request handled ok",
+    "trace_id": "trc-335057"
+  },
+  {
+    "ts": "2026-11-03T16:39:46Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-948991"
+  },
+  {
+    "ts": "2026-11-03T16:40:12Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-546732"
+  },
+  {
+    "ts": "2026-11-03T16:44:14Z",
+    "service": "frontend",
+    "level": "INFO",
+    "message": "frontend: request handled ok",
+    "trace_id": "trc-135349"
+  },
+  {
+    "ts": "2026-11-03T16:46:11Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-618132"
+  },
+  {
+    "ts": "2026-11-03T16:48:08Z",
+    "service": "payments-db",
+    "level": "INFO",
+    "message": "payments-db: request handled ok",
+    "trace_id": "trc-608987"
+  },
+  {
+    "ts": "2026-11-03T16:48:56Z",
+    "service": "frontend",
+    "level": "WARN",
+    "message": "render took 1240ms for /product/{sku}",
+    "trace_id": "trc-622623"
+  },
+  {
+    "ts": "2026-11-03T16:49:19Z",
+    "service": "payments",
+    "level": "INFO",
+    "message": "payments: request handled ok",
+    "trace_id": "trc-194840"
+  },
+  {
+    "ts": "2026-11-03T16:55:40Z",
+    "service": "inventory-db",
+    "level": "WARN",
+    "message": "slow query 1150ms (SELECT ... FROM stock_levels WHERE warehouse_id = $1)",
+    "trace_id": "trc-543683"
+  },
+  {
+    "ts": "2026-11-03T17:05:11Z",
+    "service": "payments",
+    "level": "ERROR",
+    "message": "charge declined by issuer: insufficient_funds",
+    "trace_id": "trc-892020"
+  },
+  {
+    "ts": "2026-11-03T17:14:29Z",
+    "service": "checkout",
+    "level": "WARN",
+    "message": "retrying payments.Charge (attempt 2/3)",
+    "trace_id": "trc-184793"
+  },
+  {
+    "ts": "2026-11-03T17:19:41Z",
+    "service": "inventory-db",
+    "level": "WARN",
+    "message": "slow query 1150ms (SELECT ... FROM stock_levels WHERE warehouse_id = $1)",
+    "trace_id": "trc-699322"
+  },
+  {
+    "ts": "2026-11-03T17:27:09Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-358070"
+  },
+  {
+    "ts": "2026-11-03T17:31:43Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-404409"
+  },
+  {
+    "ts": "2026-11-03T17:34:13Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-483825"
+  },
+  {
+    "ts": "2026-11-03T17:40:07Z",
+    "service": "inventory",
+    "level": "INFO",
+    "message": "inventory: request handled ok",
+    "trace_id": "trc-342517"
+  },
+  {
+    "ts": "2026-11-03T17:40:29Z",
+    "service": "inventory",
+    "level": "WARN",
+    "message": "reserve conflict on sku, retrying (attempt 2/3)",
+    "trace_id": "trc-652212"
+  },
+  {
+    "ts": "2026-11-03T17:44:51Z",
+    "service": "checkout",
+    "level": "WARN",
+    "message": "retrying payments.Charge (attempt 2/3)",
+    "trace_id": "trc-564650"
+  },
+  {
+    "ts": "2026-11-03T17:52:23Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-632874"
+  },
+  {
+    "ts": "2026-11-03T17:59:08Z",
+    "service": "checkout",
+    "level": "ERROR",
+    "message": "order validation failed: shipping address postcode invalid",
+    "trace_id": "trc-576648"
+  }
+]

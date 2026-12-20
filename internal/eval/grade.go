@@ -32,7 +32,7 @@ func GradeReport(exp Expect, deploys []data.Deploy, r *agent.Report) Grade {
 		return Grade{}
 	}
 	var g Grade
-	g.RootCauseService = strings.EqualFold(strings.TrimSpace(r.RootCauseService), exp.RootCauseService)
+	g.RootCauseService = strings.EqualFold(normalize(r.RootCauseService), exp.RootCauseService)
 	g.TriggeringChange = gradeChange(exp.TriggeringChange, deploys, r)
 
 	named := map[string]bool{}
@@ -73,7 +73,7 @@ func GradeReport(exp Expect, deploys []data.Deploy, r *agent.Report) Grade {
 //     service shipped it. Otherwise (no such deploy, or the version number
 //     is shared) the report's root_cause_service stands in for the service.
 func gradeChange(exp *Change, deploys []data.Deploy, r *agent.Report) bool {
-	text := strings.ToLower(strings.TrimSpace(r.TriggeringChange))
+	text := strings.ToLower(normalize(r.TriggeringChange))
 	if exp == nil {
 		return text == ""
 	}
@@ -98,7 +98,20 @@ func gradeChange(exp *Change, deploys []data.Deploy, r *agent.Report) bool {
 	if len(shipped) == 1 {
 		return shipped[strings.ToLower(exp.Service)]
 	}
-	return strings.EqualFold(strings.TrimSpace(r.RootCauseService), exp.Service)
+	return strings.EqualFold(normalize(r.RootCauseService), exp.Service)
+}
+
+// normalize trims a free-text field and maps the placeholders models write
+// for "nothing" to the empty string the schema asks for. A quiet-day report
+// that says root_cause_service "none" has found the right answer; grading it
+// as wrong would measure formatting, not the investigation.
+func normalize(s string) string {
+	s = strings.TrimSpace(s)
+	switch strings.ToLower(strings.Trim(s, ".")) {
+	case "none", "n/a", "na", "null", "nil", "-", "none identified", "no change":
+		return ""
+	}
+	return s
 }
 
 // namedServices returns the services mentioned in text, matched as whole

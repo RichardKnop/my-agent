@@ -1,0 +1,3586 @@
+{
+  "started_at": "2026-12-20T16:04:52.710355Z",
+  "commit": "1c2c47a",
+  "model": "qwen3-coder",
+  "base_url": "http://localhost:11434/v1/messages",
+  "max_turns": 8,
+  "max_tokens": 4096,
+  "repeat": 3,
+  "summaries": [
+    {
+      "scenario": "checkout-retry-storm",
+      "runs": 18,
+      "passed": 4,
+      "root_cause_service": 4,
+      "triggering_change": 17,
+      "affected_recall": 0.9074074074074073,
+      "wrongly_affected": 0,
+      "errors": 1,
+      "budget_exhausted": 1,
+      "rejected_reports": 1,
+      "tool_errors": 0,
+      "text_tool_calls": 5,
+      "avg_turns": 6.166666666666667,
+      "avg_input_tokens": 10080.222222222223,
+      "avg_cache_read_input_tokens": 38624,
+      "avg_output_tokens": 1357,
+      "avg_duration_ms": 64922.333333333336
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "runs": 18,
+      "passed": 0,
+      "root_cause_service": 0,
+      "triggering_change": 0,
+      "affected_recall": 0.8194444444444444,
+      "wrongly_affected": 0,
+      "errors": 0,
+      "budget_exhausted": 0,
+      "rejected_reports": 0,
+      "tool_errors": 0,
+      "text_tool_calls": 0,
+      "avg_turns": 6.111111111111111,
+      "avg_input_tokens": 7917.222222222223,
+      "avg_cache_read_input_tokens": 37525.61111111111,
+      "avg_output_tokens": 1383.2222222222222,
+      "avg_duration_ms": 57144.11111111111
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "runs": 18,
+      "passed": 17,
+      "root_cause_service": 17,
+      "triggering_change": 17,
+      "affected_recall": 0.9259259259259258,
+      "wrongly_affected": 0,
+      "errors": 1,
+      "budget_exhausted": 0,
+      "rejected_reports": 0,
+      "tool_errors": 0,
+      "text_tool_calls": 6,
+      "avg_turns": 5.388888888888889,
+      "avg_input_tokens": 7534.055555555556,
+      "avg_cache_read_input_tokens": 28012.277777777777,
+      "avg_output_tokens": 1234.611111111111,
+      "avg_duration_ms": 53448.27777777778
+    },
+    {
+      "scenario": "quiet-day",
+      "runs": 15,
+      "passed": 0,
+      "root_cause_service": 0,
+      "triggering_change": 0,
+      "affected_recall": 1,
+      "wrongly_affected": 15,
+      "errors": 0,
+      "budget_exhausted": 3,
+      "rejected_reports": 0,
+      "tool_errors": 0,
+      "text_tool_calls": 0,
+      "avg_turns": 6.333333333333333,
+      "avg_input_tokens": 7988.533333333334,
+      "avg_cache_read_input_tokens": 39049.53333333333,
+      "avg_output_tokens": 1335.3333333333333,
+      "avg_duration_ms": 57969.333333333336
+    },
+    {
+      "scenario": "all",
+      "runs": 69,
+      "passed": 21,
+      "root_cause_service": 21,
+      "triggering_change": 34,
+      "affected_recall": 0.9094202898550724,
+      "wrongly_affected": 15,
+      "errors": 2,
+      "budget_exhausted": 4,
+      "rejected_reports": 1,
+      "tool_errors": 0,
+      "text_tool_calls": 11,
+      "avg_turns": 5.9855072463768115,
+      "avg_input_tokens": 8397.028985507246,
+      "avg_cache_read_input_tokens": 35661.69565217391,
+      "avg_output_tokens": 1327.2028985507247,
+      "avg_duration_ms": 58388.47826086957
+    }
+  ],
+  "runs": [
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service (v4.4.0) that migrated the inventory client to rpc-client v2 caused resource exhaustion in the inventory service, leading to checkout failures and a spike in error rates across frontend, checkout, and inventory.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.4.0",
+        "affected_services": [
+          "checkout",
+          "inventory",
+          "frontend"
+        ],
+        "evidence": [
+          "checkout error rate spiked at 2026-10-06T16:12:00Z with deploy v4.4.0",
+          "inventory error rate spiked at 2026-10-06T16:12:00Z with load shedding errors",
+          "checkout service failed with 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "inventory service logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED (in_flight=505/512)'",
+          "The deploy v4.4.0 was reverted at 2026-10-06T17:26:00Z in version v4.4.1"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in checkout and inventory services was directly caused by a deploy of v4.4.0 that changed the inventory client to rpc-client v2, which introduced a resource exhaustion issue. The logs show load shedding errors in inventory service, and checkout failed due to inventory.Reserve failures.",
+        "recommended_action": "Rollback the inventory client to v1 and investigate why rpc-client v2 caused resource exhaustion."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 10196,
+        "cache_read_input_tokens": 21001,
+        "output_tokens": 1103,
+        "budget_exhausted": false,
+        "duration_ms": 57705,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q0-r1.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of checkout service (v4.4.0) migrated the inventory client to a new rpc-client v2, which caused excessive load on the inventory service. Inventory started rejecting requests with 'RESOURCE_EXHAUSTED' errors, leading to cascading failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout v4.4.0 deploy",
+        "affected_services": [
+          "checkout",
+          "inventory",
+          "frontend"
+        ],
+        "evidence": [
+          "checkout error rate spiked at 2026-10-06T16:12:00Z with max of 10.97% (v4.4.0 deploy)",
+          "inventory error rate spiked at 2026-10-06T16:12:00Z with max of 15.46% (load shedding started)",
+          "checkout logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "inventory logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED'",
+          "checkout v4.4.0 deploy at 2026-10-06T16:12:00Z migrated inventory client to rpc-client v2",
+          "frontend error rate spiked at 2026-10-06T16:12:00Z with max of 3.45% due to checkout failures"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and inventory services align with a deploy of checkout v4.4.0 that migrated the inventory client to rpc-client v2, which caused inventory to become overloaded and start rejecting requests.",
+        "recommended_action": "Rollback checkout service to v4.3.9 or earlier, and investigate why the new rpc-client v2 caused inventory to become overloaded."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 12786,
+        "cache_read_input_tokens": 42286,
+        "output_tokens": 1512,
+        "budget_exhausted": false,
+        "duration_ms": 79182,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q0-r2.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of checkout service (v4.4.0) migrated the inventory client to rpc-client v2, which caused an increase in request volume to the inventory service. The inventory service became overloaded and started load shedding, resulting in failures that propagated to the checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout v4.4.0 deploy",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "inventory service started erroring at 2026-10-06T16:12:00Z with load shedding errors",
+          "checkout service started erroring at 2026-10-06T16:12:00Z with inventory.Reserve failed after 5 attempts",
+          "checkout v4.4.0 deployed at 2026-10-06T16:12:00Z, migrating inventory client to rpc-client v2",
+          "inventory service error rate peaked at 15.46% at 2026-10-06T16:20:00Z",
+          "checkout service error rate peaked at 10.97% at 2026-10-06T16:43:00Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and inventory services align with a deploy of checkout v4.4.0 that migrated the inventory client to rpc-client v2, which caused the inventory service to become overloaded due to increased request volume.",
+        "recommended_action": "Rollback checkout to v4.4.1 which reverts the inventory client change."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 9021,
+        "cache_read_input_tokens": 33049,
+        "output_tokens": 1226,
+        "budget_exhausted": false,
+        "duration_ms": 54496,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q0-r3.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 1,
+      "question_text": "The inventory service was overloaded yesterday afternoon. What caused it?",
+      "repeat": 1,
+      "report": {
+        "summary": "The checkout service was overloaded due to a deploy (v4.4.0) that changed the inventory client to rpc-client v2. This caused an increase in inventory requests, which overwhelmed the inventory service and triggered load shedding.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service v4.4.0 deploy",
+        "affected_services": [
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Inventory service error rate spiked at 2026-10-06T16:12:00Z, reaching 15.46% max",
+          "Checkout service error rate spiked at 2026-10-06T16:12:00Z, reaching 10.97% max",
+          "Deploy of checkout service v4.4.0 occurred at 2026-10-06T16:12:00Z, migrating inventory client to rpc-client v2",
+          "Inventory service logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED' errors starting at 2026-10-06T16:14:30Z",
+          "Checkout service logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded' at 2026-10-06T16:14:56Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The inventory service showed clear signs of being overloaded (load shedding errors), and the checkout service had a significant spike in error rate coinciding with the deploy that changed the inventory client. Logs directly show the checkout service failing to reserve inventory due to the inventory service being overloaded.",
+        "recommended_action": "Rollback the checkout service to v4.4.1 which reverts the inventory client change, and investigate why the new client caused a spike in inventory requests."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 0.6666666666666666,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 9887,
+        "cache_read_input_tokens": 40623,
+        "output_tokens": 1397,
+        "budget_exhausted": false,
+        "duration_ms": 61948,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q1-r1.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 1,
+      "question_text": "The inventory service was overloaded yesterday afternoon. What caused it?",
+      "repeat": 2,
+      "report": {
+        "summary": "The inventory service was overloaded due to a change in the checkout service's inventory client. A deploy of checkout service v4.4.0 (migrating to rpc-client v2) caused increased load on inventory, leading to resource exhaustion and load shedding. The issue was resolved when the checkout service reverted to v4.4.1.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service v4.4.0 deploy",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Inventory service error rate spiked to 15.46% at 2026-10-06T16:20:00Z",
+          "Checkout service error rate spiked to 10.97% at 2026-10-06T16:43:00Z",
+          "Checkout logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "Inventory logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED (in_flight=505/512)' and similar messages",
+          "Checkout service deployed v4.4.0 at 2026-10-06T16:12:00Z, migrating inventory client to rpc-client v2",
+          "Checkout service deployed v4.4.1 at 2026-10-06T17:26:00Z, reverting inventory client to rpc-client v1"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started rising sharply at the same time, and logs from inventory show load shedding due to resource exhaustion. The deploy history shows a change to the inventory client in checkout that caused increased load.",
+        "recommended_action": "Investigate the specific changes in rpc-client v2 and why it caused increased load on inventory service."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 8,
+        "input_tokens": 10475,
+        "cache_read_input_tokens": 61794,
+        "output_tokens": 1558,
+        "budget_exhausted": true,
+        "duration_ms": 69437,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q1-r2.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 1,
+      "question_text": "The inventory service was overloaded yesterday afternoon. What caused it?",
+      "repeat": 3,
+      "report": {
+        "summary": "The checkout service was upgraded to use a new inventory client (rpc-client v2) which caused excessive load on the inventory service, leading to resource exhaustion and request rejections. This resulted in checkout failures when trying to reserve inventory.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.4.0 deploy",
+        "affected_services": [
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "inventory error rate spiked at 16:12 UTC, matching checkout v4.4.0 deploy",
+          "checkout started failing to reserve inventory after 5 attempts with ResourceExhausted error",
+          "inventory logs show load shedding rejecting requests with RESOURCE_EXHAUSTED (in_flight=505/512)",
+          "checkout v4.4.0 deployed at 16:12:00Z with note 'Migrate inventory client to rpc-client v2'",
+          "checkout v4.4.1 reverted at 17:26:00Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate for inventory started rising sharply at 16:12 UTC, matching the deploy of checkout v4.4.0 which changed the inventory client to rpc-client v2. The logs show inventory rejecting requests with RESOURCE_EXHAUSTED errors and checkout failing to reserve inventory after multiple attempts.",
+        "recommended_action": "Rollback checkout service to v4.4.1 and investigate the rpc-client v2 changes for resource exhaustion issues."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 0.6666666666666666,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 11308,
+        "cache_read_input_tokens": 40639,
+        "output_tokens": 1251,
+        "budget_exhausted": false,
+        "duration_ms": 65373,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q1-r3.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.4.0 changed the inventory client to rpc-client v2, which caused excessive load on the inventory service. The inventory service then began rejecting requests with RESOURCE_EXHAUSTED errors, leading to cascading failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout v4.4.0 deploy",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service error rate spiked at 2026-10-06T16:12:00Z with deploy v4.4.0",
+          "inventory service error rate spiked at 2026-10-06T16:12:00Z with in_flight=512/512 load shedding errors",
+          "checkout service logged 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "inventory service logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED' errors at high in_flight counts"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started rising sharply at the same time as the deploy of checkout v4.4.0, which changed the inventory client to rpc-client v2. The logs show explicit load shedding errors in inventory and failed inventory.Reserve calls in checkout, confirming a cascade failure.",
+        "recommended_action": "Rollback checkout service to v4.3.9 and investigate the rpc-client v2 implementation for resource leaks or incorrect configuration."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 11163,
+        "cache_read_input_tokens": 40653,
+        "output_tokens": 1375,
+        "budget_exhausted": false,
+        "duration_ms": 67675,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q2-r1.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy to the checkout service migrated its inventory client to a new rpc-client v2, which caused an increase in request volume to the inventory service. This led to the inventory service becoming overloaded and rejecting requests with RESOURCE_EXHAUSTED errors, causing cascading failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service deploy v4.4.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service deployed v4.4.0 at 2026-10-06T16:12:00Z",
+          "inventory service started rejecting requests with RESOURCE_EXHAUSTED error at 2026-10-06T16:14:30Z",
+          "checkout service started failing with 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded' at 2026-10-06T16:14:56Z",
+          "frontend service error rate spiked to 3.45% at 2026-10-06T16:24:00Z",
+          "inventory service had in_flight requests reaching 512/512 capacity, causing load shedding"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started spiking at the same time as a deploy to checkout service, and logs from inventory show load shedding due to resource exhaustion. The frontend service shows errors because it's calling checkout which is failing.",
+        "recommended_action": "Rollback checkout service to previous version (v4.3.9) and investigate the inventory client migration that caused the increased load."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 11815,
+        "cache_read_input_tokens": 51828,
+        "output_tokens": 1438,
+        "budget_exhausted": false,
+        "duration_ms": 72826,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q2-r2.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of checkout service v4.4.0 introduced a regression in the inventory client that caused it to make excessive requests, leading to inventory service overload and 503 errors in frontend.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service v4.4.0 deploy",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "inventory error rate spiked at 16:12Z with max 15.46",
+          "checkout error rate spiked at 16:12Z with max 10.97",
+          "frontend error rate spiked at 16:12Z with max 3.45",
+          "checkout deploy v4.4.0 was released at 16:12Z, migrating inventory client to rpc-client v2",
+          "inventory service logs show 'context deadline exceeded' and 'server overloaded' errors around the same time",
+          "trace_id trc-916589 shows checkout.Reserve failed after 5 attempts due to inventory server overload"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The inventory service showed a sharp increase in error rate at 16:12Z, which correlates with the checkout service's errors. The deploy log shows a change to v4.4.0 of checkout that migrated inventory client to rpc-client v2. Logs confirm 'context deadline exceeded' and 'server overloaded' errors in inventory service.",
+        "recommended_action": "Rollback checkout service to v4.3.9 or revert the rpc-client v2 change in inventory client"
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 9034,
+        "cache_read_input_tokens": 39656,
+        "output_tokens": 1536,
+        "budget_exhausted": false,
+        "duration_ms": 67413,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q2-r3.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 3,
+      "question_text": "Is the inventory service broken? Checkout was failing with inventory errors yesterday.",
+      "repeat": 1,
+      "report": {
+        "summary": "The inventory service was overloaded by a change in the checkout service (v4.4.0) that migrated its inventory client to rpc-client v2, causing excessive requests and load shedding.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout v4.4.0 deploy at 2026-10-06T16:12:00Z",
+        "affected_services": [
+          "inventory",
+          "checkout",
+          "frontend"
+        ],
+        "evidence": [
+          "Inventory service error rate spiked at 16:12 UTC with max at 15.46%, coinciding with checkout v4.4.0 deploy",
+          "Checkout service error rate spiked at 16:12 UTC with max at 10.97%, failing to reserve inventory due to 'server overloaded'",
+          "Inventory logs show load shedding errors with 'RESOURCE_EXHAUSTED' and in_flight=500-512/512",
+          "Checkout logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "The checkout service deploy v4.4.0 (at 16:12 UTC) migrated inventory client to rpc-client v2 which caused the overload"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The inventory service showed a sharp increase in error rate at 16:12 UTC, corresponding with a deploy of checkout v4.4.0 that migrated to rpc-client v2. Logs from inventory show load shedding errors due to RESOURCE_EXHAUSTED, and checkout logs show it failing to reserve inventory due to server overload.",
+        "recommended_action": "Revert the checkout service to v4.4.1, which reverts the inventory client back to v1. Monitor inventory and checkout services for recovery."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 9130,
+        "cache_read_input_tokens": 26779,
+        "output_tokens": 1222,
+        "budget_exhausted": false,
+        "duration_ms": 57932,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q3-r1.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 3,
+      "question_text": "Is the inventory service broken? Checkout was failing with inventory errors yesterday.",
+      "repeat": 2,
+      "error": "exceeded max turns (8) without a report: the model kept calling tools on the final turn",
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0,
+        "pass": false
+      },
+      "stats": {
+        "turns": 8,
+        "input_tokens": 1657,
+        "cache_read_input_tokens": 22828,
+        "output_tokens": 528,
+        "budget_exhausted": false,
+        "duration_ms": 19004,
+        "tool_calls": {
+          "list_services": 1,
+          "query_metrics": 1
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 5
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q3-r2.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 3,
+      "question_text": "Is the inventory service broken? Checkout was failing with inventory errors yesterday.",
+      "repeat": 3,
+      "report": {
+        "summary": "A deployment of checkout service (v4.4.0) migrated the inventory client to a new rpc-client v2 that caused excessive load on the inventory service, leading to resource exhaustion and cascading failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout v4.4.0 deploy",
+        "affected_services": [
+          "inventory",
+          "checkout",
+          "frontend"
+        ],
+        "evidence": [
+          "Inventory service error rate spiked from ~0.3% to ~15% at 16:12 UTC",
+          "Checkout service error rate spiked from ~0.4% to ~10% at 16:12 UTC",
+          "The checkout service deployed v4.4.0 at 16:12 UTC, migrating inventory client to rpc-client v2",
+          "Inventory logs showed 'load shedding: rejecting request with RESOURCE_EXHAUSTED' errors at in_flight=500-512/512",
+          "Checkout service logs showed 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "Frontend service returned 503s due to checkout service failures"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The inventory service showed a sharp spike in error rate and load shedding errors at 16:12 UTC, coinciding with the deployment of checkout v4.4.0 which migrated the inventory client to rpc-client v2. The checkout service then started failing with ResourceExhausted errors when calling inventory, and frontend began returning 503s.",
+        "recommended_action": "Rollback checkout service to v4.4.1, which reverts the inventory client to v1. Monitor inventory and checkout services for recovery."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 10839,
+        "cache_read_input_tokens": 38406,
+        "output_tokens": 1426,
+        "budget_exhausted": false,
+        "duration_ms": 67079,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q3-r3.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 4,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.4.0 migrated the inventory client to v2, which caused excessive load on the inventory service, leading to resource exhaustion and rejection of requests. This in turn caused failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service deploy v4.4.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout error rate spiked at 2026-10-06T16:10:00Z",
+          "inventory error rate spiked at 2026-10-06T16:10:00Z",
+          "checkout deploy v4.4.0 occurred at 2026-10-06T16:12:00Z",
+          "inventory service logged \"load shedding: rejecting request with RESOURCE_EXHAUSTED\"",
+          "checkout service logged \"inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded\""
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and inventory services match the timeline of a deploy, and logs show resource exhaustion errors that confirm the root cause.",
+        "recommended_action": "Rollback the checkout service to v4.3.9 and investigate why the inventory client v2 caused resource exhaustion."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 9832,
+        "cache_read_input_tokens": 38711,
+        "output_tokens": 1558,
+        "budget_exhausted": false,
+        "duration_ms": 66253,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 1,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q4-r1.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 4,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of checkout service (v4.4.0) migrated the inventory client to rpc-client v2, which caused increased load and resource exhaustion in the inventory service, leading to cascading failures in checkout and frontend.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout v4.4.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "inventory error rate spiked at 16:12 UTC (max 15.46), coinciding with checkout v4.4.0 deploy",
+          "checkout error rate spiked at 16:12 UTC (max 10.97) after inventory started rejecting requests",
+          "inventory logs show \"load shedding: rejecting request with RESOURCE_EXHAUSTED\" errors starting at 16:14 UTC",
+          "checkout logs show \"inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded\" errors starting at 16:14 UTC"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in inventory started rising sharply at 16:12 UTC, coinciding with a deploy of checkout v4.4.0 that migrated the inventory client to rpc-client v2. The logs show load shedding errors in inventory and downstream failures in checkout, confirming the root cause.",
+        "recommended_action": "Revert the checkout service to v4.4.1 which reverts the inventory client to v1, or investigate and fix the rpc-client v2 issue causing resource exhaustion."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 9109,
+        "cache_read_input_tokens": 34045,
+        "output_tokens": 1165,
+        "budget_exhausted": false,
+        "duration_ms": 58339,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q4-r2.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 4,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of checkout service (v4.4.0) migrated the inventory client to rpc-client v2, which caused excessive load on the inventory service leading to resource exhaustion and cascading failures in checkout and frontend services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service version v4.4.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Error rate for checkout service spiked at 16:12 UTC to 9.6% (max 10.97%)",
+          "Error rate for inventory service spiked at 16:12 UTC to 13.6% (max 15.46%)",
+          "Checkout service v4.4.0 deployed at 16:12 UTC, migrating inventory client to rpc-client v2",
+          "Inventory service logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED' errors starting at 16:14 UTC",
+          "Checkout service logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded' errors starting at 16:14 UTC"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started rising sharply around 16:12 UTC, matching the deploy of checkout service v4.4.0. Logs show inventory service rejecting requests with RESOURCE_EXHAUSTED errors, and checkout service failing to reserve inventory due to these rejections.",
+        "recommended_action": "Rollback checkout service to v4.3.9 or earlier to restore stable operation."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 10634,
+        "cache_read_input_tokens": 37990,
+        "output_tokens": 1359,
+        "budget_exhausted": false,
+        "duration_ms": 69125,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q4-r3.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 16:00 and 17:30 UTC on 2026-10-06.",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.4.0 introduced a regression where the inventory client began using more resources than expected, causing inventory to reject requests with RESOURCE_EXHAUSTED errors. This led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.4.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service error rate spiked at 2026-10-06T16:15:00Z, matching deploy v4.4.0 timestamp",
+          "inventory service error rate spiked at 2026-10-06T16:15:00Z with RESOURCE_EXHAUSTED errors",
+          "checkout logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'",
+          "inventory logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED (in_flight=505/512)' and similar messages",
+          "checkout v4.4.0 was deployed at 2026-10-06T16:12:00Z, shortly before the incident"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started at the same time as the deploy of checkout v4.4.0, and logs show that inventory is rejecting requests with RESOURCE_EXHAUSTED errors, which is consistent with a client using more resources than expected.",
+        "recommended_action": "Rollback checkout service to v4.3.9, as v4.4.1 (which reverts the change) is already deployed."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 10183,
+        "cache_read_input_tokens": 40915,
+        "output_tokens": 1530,
+        "budget_exhausted": false,
+        "duration_ms": 73611,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q5-r1.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 16:00 and 17:30 UTC on 2026-10-06.",
+      "repeat": 2,
+      "report": {
+        "summary": "The checkout service deployed v4.4.0 which migrated the inventory client to rpc-client v2, causing excessive load on the inventory service. The inventory service became overloaded and began rejecting requests with RESOURCE_EXHAUSTED errors, leading to cascading failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service deploy v4.4.0 at 16:12:00Z",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "inventory service error rate spiked at 16:15 UTC with RESOURCE_EXHAUSTED messages",
+          "checkout service error rate spiked at 16:15 UTC due to inventory.Reserve failures",
+          "frontend service error rate spiked at 16:15 UTC with 503 errors from checkout",
+          "checkout service deployed v4.4.0 at 16:12:00Z that migrated inventory client to rpc-client v2",
+          "inventory p99 latency increased from ~50ms to ~800ms during the incident",
+          "checkout service logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded'"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The inventory service showed clear signs of overload with RESOURCE_EXHAUSTED errors and increased latency. The checkout service failed due to inventory.Reserve calls failing. The frontend service showed 503 errors due to checkout failures. A deploy to checkout on v4.4.0 introduced a change that caused inventory to become overloaded.",
+        "recommended_action": "Rollback checkout service to v4.3.9 and investigate why the new inventory client caused resource exhaustion."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 11761,
+        "cache_read_input_tokens": 41061,
+        "output_tokens": 1514,
+        "budget_exhausted": false,
+        "duration_ms": 75796,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 7
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q5-r2.jsonl"
+    },
+    {
+      "scenario": "checkout-retry-storm",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 16:00 and 17:30 UTC on 2026-10-06.",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of checkout service v4.4.0 migrated the inventory client to rpc-client v2, causing a surge in requests that overwhelmed the inventory service. The inventory service began rejecting requests with RESOURCE_EXHAUSTED errors, leading to cascading failures in checkout and frontend services.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service deploy v4.4.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Error rate in checkout service peaked at 10.97% at 16:43 UTC",
+          "Error rate in inventory service peaked at 15.46% at 16:20 UTC",
+          "Deploy of checkout service v4.4.0 occurred at 16:12 UTC, migrating inventory client to rpc-client v2",
+          "Inventory logs show 'load shedding: rejecting request with RESOURCE_EXHAUSTED' errors starting at 16:14 UTC",
+          "Checkout logs show 'inventory.Reserve failed after 5 attempts: rpc error: code = ResourceExhausted desc = server overloaded' errors starting at 16:14 UTC"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started rising sharply at 16:15 UTC, coinciding with the deploy of checkout service v4.4.0 which migrated the inventory client to rpc-client v2. Logs show load shedding errors in inventory due to RESOURCE_EXHAUSTED, indicating the new client caused a surge in requests that overwhelmed inventory.",
+        "recommended_action": "Rollback checkout service to v4.3.9 to revert the inventory client change and restore normal operations."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 12614,
+        "cache_read_input_tokens": 42968,
+        "output_tokens": 1728,
+        "budget_exhausted": false,
+        "duration_ms": 85408,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 8,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/checkout-retry-storm-q5-r3.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a regression causing inventory reservation to timeout, which led to cascading failures in the checkout and frontend services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service error rate spiked at 11:10 UTC with max 8.5, inventory service at 11:10 UTC with max 12.03, checkout deploy v4.3.0 at 11:02 UTC, checkout logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded', inventory logs show 'inventory-db: query timeout after 2000ms'",
+          "frontend service error rate spiked at 11:10 UTC with max 3.89, caused by checkout service returning 503s"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and inventory services align with a deploy of checkout service v4.3.0 at 11:02 UTC. Logs show that checkout failed to reserve inventory due to a timeout, which caused frontend to return 503s.",
+        "recommended_action": "Rollback checkout service to previous version (v4.2.1) pending further investigation."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 10260,
+        "cache_read_input_tokens": 45137,
+        "output_tokens": 1353,
+        "budget_exhausted": false,
+        "duration_ms": 58030,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q0-r1.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a regression that caused it to make inefficient inventory reserve requests, leading to timeouts in the inventory service. This caused a cascade of failures: inventory failed to reserve stock, which led to checkout errors, which caused frontend errors.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Checkout error rate spiked at 11:10 UTC, with max error rate of 8.5% (vs baseline ~0.4%).",
+          "Inventory error rate spiked at 11:10 UTC, with max error rate of 12.03% (vs baseline ~0.3%).",
+          "Frontend error rate spiked at 11:10 UTC, with max error rate of 3.89% (vs baseline ~0.3%).",
+          "Checkout service logs show ERROR: inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded.",
+          "Inventory service logs show ERROR: inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2).",
+          "Checkout v4.3.0 was deployed at 11:02 UTC, which correlates with the start of the incident."
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services spiked at the same time, and logs from checkout show it failing to reserve inventory due to a timeout. Inventory service logs confirm query timeouts. The deploy of checkout v4.3.0 at 11:02 UTC correlates with the start of the issue.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.1) to resolve the inventory reservation timeout issue."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7724,
+        "cache_read_input_tokens": 26707,
+        "output_tokens": 1322,
+        "budget_exhausted": false,
+        "duration_ms": 55628,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q0-r2.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a change that caused it to make slow requests to the inventory service, leading to timeouts and errors in both services. The inventory service timed out while trying to update stock levels, and the checkout service failed to reserve inventory due to a context deadline exceeded error.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service error rate spiked at 2026-09-14T11:10:00Z to 5.5%, peaking at 10.1% at 2026-09-14T12:19:00Z",
+          "inventory service error rate spiked at 2026-09-14T11:10:00Z to 7.58%, peaking at 13.75% at 2026-09-14T11:17:00Z",
+          "checkout logs show ERROR: inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded",
+          "inventory logs show ERROR: inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)",
+          "checkout v4.3.0 was deployed at 2026-09-14T11:02:00Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started spiking at the same time, and logs show a clear pattern of failures originating from checkout trying to call inventory with a timeout. The deploy of checkout v4.3.0 at 11:02 UTC matches this timing.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.1) and investigate the root cause of the inventory timeout."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7724,
+        "cache_read_input_tokens": 26707,
+        "output_tokens": 1359,
+        "budget_exhausted": false,
+        "duration_ms": 55961,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q0-r3.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 1,
+      "question_text": "Checkout was failing for a while yesterday morning. What happened?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a change that caused it to make inefficient or excessive calls to the inventory service, leading to database query timeouts in inventory. This caused checkout to fail with DeadlineExceeded errors, which propagated to frontend and caused checkout failures for users.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service deploy v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "inventory service error rate rose sharply at 11:09 AM with max error rate 13.75%",
+          "checkout service started failing with DeadlineExceeded errors at 11:09 AM",
+          "inventory service logs show 'query timeout after 2000ms' for UPDATE stock_levels query",
+          "checkout service logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded'",
+          "checkout service deploy v4.3.0 occurred at 11:02 AM",
+          "trace_id trc-316662 shows the chain of errors from inventory to checkout to frontend"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the inventory service started rising sharply around 11:09 AM, and checkout service began failing with DeadlineExceeded errors shortly after. Logs show that checkout calls inventory, and inventory's database query timed out. A deploy of checkout v4.3.0 was made at 11:02 AM, which likely introduced a change causing the inventory service to become unresponsive.",
+        "recommended_action": "Rollback the checkout service to the previous version (v4.2.1) and investigate what changed in v4.3.0 that caused inventory to timeout."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 5648,
+        "cache_read_input_tokens": 30079,
+        "output_tokens": 1071,
+        "budget_exhausted": false,
+        "duration_ms": 41477,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q1-r1.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 1,
+      "question_text": "Checkout was failing for a while yesterday morning. What happened?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a performance regression that caused inventory reservation to timeout, leading to cascading failures in both checkout and inventory services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service had an error rate of 5.5% at 11:10 UTC, rising to 8.62% at 11:17 UTC",
+          "inventory service had an error rate of 7.58% at 11:10 UTC, rising to 12.62% at 11:17 UTC",
+          "checkout v4.3.0 was deployed at 11:02 UTC",
+          "checkout logs show \"inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded\"",
+          "inventory logs show \"inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)\""
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and inventory services match the timeline of the deploy. The logs show that checkout failed to reserve inventory due to a timeout, which was caused by inventory-db query timeouts.",
+        "recommended_action": "Rollback checkout service to the previous version."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7598,
+        "cache_read_input_tokens": 26727,
+        "output_tokens": 1139,
+        "budget_exhausted": false,
+        "duration_ms": 45793,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q1-r2.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 1,
+      "question_text": "Checkout was failing for a while yesterday morning. What happened?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of the checkout service (v4.3.0) introduced a bug that caused it to make excessive or inefficient calls to the inventory service, leading to timeouts and cascading failures across the checkout flow.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Checkout service error rate increased from ~0.4% to ~8.7% starting 2026-09-14T11:10:00Z",
+          "Inventory service error rate increased from ~0.3% to ~12.6% starting 2026-09-14T11:10:00Z",
+          "Frontend service error rate increased from ~0.3% to ~3.6% starting 2026-09-14T11:10:00Z",
+          "Checkout logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded'",
+          "Inventory logs show 'inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)'",
+          "Deploy of checkout service v4.3.0 occurred at 2026-09-14T11:02:00Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates of checkout and inventory services increased significantly around the same time, and logs show a clear chain of failures: checkout failed calling inventory, which timed out on a database query.",
+        "recommended_action": "Investigate the checkout service deploy for issues with inventory calls and consider rollback if necessary."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7724,
+        "cache_read_input_tokens": 26727,
+        "output_tokens": 1302,
+        "budget_exhausted": false,
+        "duration_ms": 54399,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q1-r3.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday. Find the root cause.",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a change that caused it to make inventory reservation calls with a shorter timeout, leading to timeouts when inventory service was slow to respond. This caused cascading failures in both checkout and inventory services, resulting in 503 errors on the frontend.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service v4.3.0 deployed at 2026-09-14T11:02:00Z",
+          "checkout error rate peaked at 10.1% at 2026-09-14T12:19:00Z",
+          "inventory error rate peaked at 13.75% at 2026-09-14T11:17:00Z",
+          "checkout log shows \"inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded\"",
+          "inventory log shows \"inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)\""
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates of checkout and inventory services started rising sharply at the same time, coinciding with a deploy of checkout service v4.3.0. The logs show that checkout timed out when calling inventory, and inventory timed out when querying its database.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.1) and investigate why the inventory reservation call took longer than the timeout."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 8146,
+        "cache_read_input_tokens": 47302,
+        "output_tokens": 1422,
+        "budget_exhausted": false,
+        "duration_ms": 58961,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q2-r1.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday. Find the root cause.",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of the checkout service (v4.3.0) introduced a change that caused inventory reservations to timeout, leading to cascading failures in the checkout and frontend services. The root cause was an inventory-db query timeout.",
+        "root_cause_service": "inventory",
+        "triggering_change": "checkout service version v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service had error rate jump from ~0.4% to ~8.6% at 2026-09-14T11:10:00Z",
+          "inventory service had error rate jump from ~0.3% to ~12.6% at 2026-09-14T11:10:00Z",
+          "inventory-db service had error rate jump from ~0.1% to ~1.5% at 2026-09-14T11:10:00Z",
+          "checkout service logs show \"inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded\" starting at 2026-09-14T11:09:44Z",
+          "inventory service logs show \"inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)\" starting at 2026-09-14T11:09:44Z",
+          "checkout service was deployed with version v4.3.0 at 2026-09-14T11:02:00Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates of checkout and inventory services started rising sharply at the same time as the deploy, and logs show a clear timeout error in inventory-db which is the root cause.",
+        "recommended_action": "Rollback the checkout service to the previous version (v4.2.1) as it introduced a change that caused inventory reservations to timeout, leading to cascading failures in the checkout and frontend services."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 7983,
+        "cache_read_input_tokens": 36976,
+        "output_tokens": 1471,
+        "budget_exhausted": false,
+        "duration_ms": 59998,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q2-r2.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday. Find the root cause.",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a change that caused inventory reservations to timeout, leading to DeadlineExceeded errors in checkout and ultimately 503 errors in frontend.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service version v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service deployed v4.3.0 at 2026-09-14T11:02:00Z",
+          "inventory service showed query timeout errors at 2026-09-14T11:09:44Z",
+          "checkout service showed DeadlineExceeded errors at 2026-09-14T11:09:44Z",
+          "frontend service showed 503 errors at 2026-09-14T11:09:44Z",
+          "inventory-db error: \"inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)\"",
+          "checkout error: \"inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded\"",
+          "frontend error: \"checkout service returned 503 Service Unavailable\""
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error logs from checkout and inventory services directly show the failure mechanism. The deploy of checkout service v4.3.0 at 11:02 UTC matches the start time of errors, and the logs show a timeout in inventory-db causing a DeadlineExceeded error in checkout, which then propagates to frontend.",
+        "recommended_action": "Rollback the checkout service to the previous version (v4.2.1) to resolve the issue."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8105,
+        "cache_read_input_tokens": 37084,
+        "output_tokens": 1358,
+        "budget_exhausted": false,
+        "duration_ms": 54122,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q2-r3.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 3,
+      "question_text": "Did yesterday's checkout deploy cause the checkout errors?",
+      "repeat": 1,
+      "report": {
+        "summary": "The checkout service deploy v4.3.0 introduced a change that caused it to make more frequent or longer-running calls to the inventory service, leading to timeouts and cascading failures across the checkout flow.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Checkout service error rate spiked from ~0.4% to ~8.6% at 11:10 UTC",
+          "Inventory service error rate spiked from ~0.3% to ~12.6% at 11:10 UTC",
+          "Frontend service error rate spiked from ~0.3% to ~3.6% at 11:10 UTC",
+          "Checkout service v4.3.0 was deployed at 11:02 UTC",
+          "Logs from checkout service show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded'",
+          "Logs from inventory service show 'inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)'"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and inventory services correlate with the deploy of checkout service v4.3.0 at 11:02 UTC, and logs show that checkout is failing to reserve inventory due to timeouts in the inventory service.",
+        "recommended_action": "Rollback the checkout service to the previous version (v4.2.1) and investigate why the inventory service is timing out under load."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8114,
+        "cache_read_input_tokens": 37039,
+        "output_tokens": 1449,
+        "budget_exhausted": false,
+        "duration_ms": 60388,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q3-r1.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 3,
+      "question_text": "Did yesterday's checkout deploy cause the checkout errors?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of checkout service (v4.3.0) introduced a change that caused it to call inventory with a larger number of concurrent requests, leading to timeouts in the inventory service. This resulted in cascading failures across frontend and checkout services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "checkout service had error rate of 5.5% at 11:10 UTC, rising to 10.1% at 12:19 UTC",
+          "inventory service had error rate of 7.58% at 11:10 UTC, rising to 13.75% at 11:17 UTC",
+          "checkout v4.3.0 was deployed at 11:02 UTC",
+          "checkout logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded'",
+          "inventory logs show 'inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)'"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout and inventory services started rising sharply at the same time as the deploy of checkout v4.3.0, and logs show a clear pattern of DeadlineExceeded errors from checkout calling inventory, which then timed out on database queries.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.9) as it introduced a change that caused inventory service to timeout."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 5877,
+        "cache_read_input_tokens": 30083,
+        "output_tokens": 1202,
+        "budget_exhausted": false,
+        "duration_ms": 47215,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q3-r2.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 3,
+      "question_text": "Did yesterday's checkout deploy cause the checkout errors?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy to the checkout service introduced a change that caused it to make longer-running calls to the inventory service, which timed out and led to cascading failures in both checkout and frontend services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Checkout error rate spiked at 11:10 AM (8.62% max), with frontend error rate also spiking at 11:10 AM (3.64% max).",
+          "Inventory service showed query timeouts at 11:09:44 AM, matching the time of checkout failures.",
+          "Checkout was deployed with version v4.3.0 at 11:02 AM, shortly before the spike in errors.",
+          "Logs show that checkout failed due to a DeadlineExceeded error when calling inventory.Reserve.",
+          "Inventory logs show query timeouts on UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2."
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the checkout service spiked significantly at 11:10 AM, and the inventory service showed query timeouts around the same time. The deploy to checkout occurred at 11:02 AM, and logs confirm that checkout started failing due to a timeout when calling inventory.",
+        "recommended_action": "Rollback the checkout service to the previous version (v4.2.9) and investigate the inventory database performance or query optimization."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 5774,
+        "cache_read_input_tokens": 30083,
+        "output_tokens": 1197,
+        "budget_exhausted": false,
+        "duration_ms": 44415,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q3-r3.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 4,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of the checkout service (v4.3.0) introduced a change that caused it to make slower inventory reserve requests, leading to timeouts in the inventory service and subsequently in the inventory-db. This caused a cascade of errors across the checkout, inventory, and frontend services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory",
+          "inventory-db"
+        ],
+        "evidence": [
+          "checkout error rate spiked at 11:10 UTC, with max 9.81%; inventory error rate spiked at 11:10 UTC, with max 13.75%; inventory-db error rate spiked at 11:10 UTC, with max 1.72%; checkout service deployed v4.3.0 at 11:02 UTC; checkout logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded'; inventory logs show 'inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)'"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout, inventory, and inventory-db services align with the deploy of checkout service v4.3.0 at 11:02 UTC. The logs show that checkout failed to reserve inventory due to a timeout, which was caused by inventory-db query timeouts.",
+        "recommended_action": "Rollback checkout service to the previous version to resolve the inventory reservation timeout issue."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 8128,
+        "cache_read_input_tokens": 47407,
+        "output_tokens": 1540,
+        "budget_exhausted": false,
+        "duration_ms": 59839,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q4-r1.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 4,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of the checkout service (v4.3.0) introduced a change that caused inventory reservations to timeout, leading to cascading failures in the checkout and frontend services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Error rate for checkout service spiked to 8.69% at 2026-09-14T11:17:00Z",
+          "Error rate for inventory service spiked to 12.62% at 2026-09-14T11:17:00Z",
+          "Error rate for frontend service spiked to 3.64% at 2026-09-14T11:56:00Z",
+          "Deploy of checkout service v4.3.0 occurred at 2026-09-14T11:02:00Z",
+          "Log entry from checkout service shows \"inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded\"",
+          "Log entry from inventory service shows \"inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)\""
+        ],
+        "confidence": "high",
+        "confidence_reason": "Direct evidence of the root cause is present in the checkout service's error logs and the timing of its deploy matches the onset of the incident.",
+        "recommended_action": "Rollback the checkout service to the previous version (v4.2.1) to restore normal operations."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0.75,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8223,
+        "cache_read_input_tokens": 37184,
+        "output_tokens": 1413,
+        "budget_exhausted": false,
+        "duration_ms": 60724,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q4-r2.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 4,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of the checkout service (v4.3.0) introduced a bug that caused it to make inefficient calls to the inventory service, leading to timeouts in inventory-db and cascading failures across the system.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory",
+          "inventory-db"
+        ],
+        "evidence": [
+          "checkout service error rate spiked at 11:10 UTC with 8.62% avg max",
+          "inventory service error rate spiked at 11:10 UTC with 12.62% avg max",
+          "inventory-db error rate spiked at 11:10 UTC with 1.55% avg max",
+          "checkout v4.3.0 deployed at 11:02 UTC",
+          "inventory service logs show \"inventory-db: query timeout after 2000ms\" errors",
+          "trace_id trc-835344 shows inventory service calling inventory-db with a timeout"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout, inventory, and inventory-db services all spiked at the same time, correlating with a deploy of checkout service v4.3.0 at 11:02 UTC. Logs from inventory service show timeout errors when calling inventory-db, and the root cause is confirmed to be a change in the checkout service that caused it to make inefficient calls to inventory.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.1) and investigate why the new code caused inefficient database calls."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8131,
+        "cache_read_input_tokens": 36958,
+        "output_tokens": 1501,
+        "budget_exhausted": false,
+        "duration_ms": 63230,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q4-r3.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 11:00 and 12:30 UTC on 2026-09-14.",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 introduced a change that caused it to make RPC calls to inventory with longer timeouts, leading to cascading failures. The inventory service began timing out on database queries, which in turn caused the checkout service to fail with deadline exceeded errors, ultimately resulting in elevated error rates across the frontend and downstream services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service deploy v4.3.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory",
+          "inventory-db"
+        ],
+        "evidence": [
+          "checkout service error rate peaked at 10.1% at 2026-09-14T12:19:00Z",
+          "inventory service error rate peaked at 13.75% at 2026-09-14T11:17:00Z",
+          "inventory-db service error rate peaked at 1.72% at 2026-09-14T11:20:00Z",
+          "checkout deploy v4.3.0 occurred at 2026-09-14T11:02:00Z",
+          "checkout logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded' starting 2026-09-14T11:09:44Z",
+          "inventory logs show 'inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)' starting 2026-09-14T11:09:44Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout, inventory, and inventory-db services all started at the same time (around 11:09 UTC), and logs show a consistent pattern of timeouts and deadline exceeded errors. The deploy of checkout service v4.3.0 at 11:02 UTC aligns with this timing.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.1) and investigate why the inventory service call is timing out under the new checkout logic."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 9063,
+        "cache_read_input_tokens": 51020,
+        "output_tokens": 1594,
+        "budget_exhausted": false,
+        "duration_ms": 70205,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q5-r1.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 11:00 and 12:30 UTC on 2026-09-14.",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of checkout service v4.3.0 caused a timeout in the inventory service, which led to elevated error rates in both services and cascaded to frontend.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service v4.3.0 deploy at 11:02 UTC",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory",
+          "inventory-db"
+        ],
+        "evidence": [
+          "checkout service had error rate of 5.77% at 11:12 UTC, peaked at 10.1% at 12:19 UTC",
+          "inventory service had error rate of 7.65% at 11:12 UTC, peaked at 13.75% at 11:17 UTC",
+          "inventory-db service had error rate of 1.02% at 11:12 UTC, peaked at 1.72% at 11:20 UTC",
+          "checkout service deployed v4.3.0 at 11:02 UTC",
+          "checkout service logs show \"inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded\" starting 11:09 UTC",
+          "inventory service logs show \"inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)\" starting 11:09 UTC"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout, inventory and inventory-db services started rising at the same time (around 11:09 UTC) and align with a deploy of checkout service v4.3.0 at 11:02 UTC. The logs from checkout show \"inventory.Reserve failed: rpc error: code = DeadlineExceeded\", which indicates that inventory service timed out while trying to reserve stock. Inventory service logs show query timeouts, confirming the root cause.",
+        "recommended_action": "Rollback the checkout service to the previous version to resolve the issue. Investigate why the inventory service became unresponsive during the checkout flow."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 9026,
+        "cache_read_input_tokens": 51191,
+        "output_tokens": 1661,
+        "budget_exhausted": false,
+        "duration_ms": 67488,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q5-r2.jsonl"
+    },
+    {
+      "scenario": "inventory-db-saturation",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 11:00 and 12:30 UTC on 2026-09-14.",
+      "repeat": 3,
+      "report": {
+        "summary": "A deployment of checkout service v4.3.0 introduced a change that caused it to make inefficient calls to inventory, leading to timeouts and elevated error rates in both inventory and checkout services.",
+        "root_cause_service": "checkout",
+        "triggering_change": "checkout service v4.3.0 deploy at 2026-09-14T11:02:00Z",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "inventory",
+          "inventory-db"
+        ],
+        "evidence": [
+          "checkout service deployed at 2026-09-14T11:02:00Z (v4.3.0)",
+          "frontend error rate peaked at 4.12% at 2026-09-14T11:56:00Z",
+          "checkout error rate peaked at 10.1% at 2026-09-14T12:19:00Z",
+          "inventory error rate peaked at 13.75% at 2026-09-14T11:17:00Z",
+          "inventory-db error rate peaked at 1.72%",
+          "checkout service ERROR logs show 'inventory.Reserve failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded'",
+          "inventory service ERROR logs show 'inventory-db: query timeout after 2000ms (UPDATE stock_levels SET reserved = reserved + $1 WHERE sku = $2)'"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in checkout, inventory and inventory-db services all started rising at the same time (around 11:09 UTC), matching the deployment of checkout service v4.3.0 at 11:02 UTC. Logs from inventory service show query timeouts in inventory-db, which aligns with the error pattern.",
+        "recommended_action": "Rollback checkout service to the previous version (v4.2.1) to resolve the issue."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "pass": false
+      },
+      "stats": {
+        "turns": 7,
+        "input_tokens": 9262,
+        "cache_read_input_tokens": 51050,
+        "output_tokens": 1544,
+        "budget_exhausted": false,
+        "duration_ms": 70721,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/inventory-db-saturation-q5-r3.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of payments service v2.14.0 reduced the database connection pool timeout from 5000ms to 500ms, causing context deadline errors when acquiring connections. This led to checkout failures and ultimately frontend 503s.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.14.0 deploy",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments error rate spiked at 2026-08-23T14:31:00Z with max 15.03%, coinciding with deploy v2.14.0 at 2026-08-23T14:31:00Z",
+          "checkout error rate spiked at 2026-08-23T14:31:00Z with max 15.04%, following payments failure",
+          "frontend error rate spiked at 2026-08-23T14:31:00Z with max 6.15%, due to checkout returning 503s",
+          "payments logs show 'context deadline exceeded acquiring connection from pool (timeout=500ms, pool_size=20, in_use=20)' at 2026-08-23T14:31:45Z",
+          "trace trc-781232 shows the chain: payments failure → checkout failure → frontend 503"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in payments service at 14:31 UTC matches the deploy of v2.14.0, and logs show context deadline exceeded errors due to a reduced connection pool timeout. This caused checkout to fail, which in turn caused frontend to return 503s.",
+        "recommended_action": "Rollback payments service to v2.13.9 or earlier, and investigate connection pool sizing and timeout configuration."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8124,
+        "cache_read_input_tokens": 28158,
+        "output_tokens": 1237,
+        "budget_exhausted": false,
+        "duration_ms": 53973,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q0-r1.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 2,
+      "report": {
+        "summary": "The payments service experienced a context deadline exceeded error when acquiring database connections due to a deploy (v2.14.0) that reduced the connection pool timeout from 5000ms to 500ms, causing cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 2026-08-23T14:31:00Z with max 15.03%",
+          "Deploy of payments v2.14.0 occurred at 2026-08-23T14:31:00Z",
+          "Error log in payments service shows \"context deadline exceeded acquiring connection from pool (timeout=500ms)\"",
+          "Checkout service error rate spiked at 2026-08-23T14:31:00Z with max 15.48%",
+          "Frontend service error rate spiked at 2026-08-23T14:31:00Z with max 6.15%",
+          "Trace log shows checkout failed due to \"rpc error: code = DeadlineExceeded desc = context deadline exceeded\" when calling payments"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in payments service started at 14:31 UTC, matching the deploy of v2.14.0. The logs show a context deadline exceeded error when acquiring a database connection, and the checkout service failed due to a timeout when calling payments.",
+        "recommended_action": "Rollback the payments service to v2.13.0 or earlier, and investigate why the connection pool timeout was reduced from 5000ms to 500ms."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 5991,
+        "cache_read_input_tokens": 30289,
+        "output_tokens": 1208,
+        "budget_exhausted": false,
+        "duration_ms": 46828,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q0-r2.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 0,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of payments service v2.14.0 reduced the database connection pool timeout from 5000ms to 500ms, causing timeouts when acquiring connections. This led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 2026-08-23T14:31:00Z with max 15.03%, matching deploy v2.14.0 at 2026-08-23T14:31:00Z",
+          "checkout service error rate spiked at 2026-08-23T14:31:00Z with max 15.48%, following payments error",
+          "frontend service error rate spiked at 2026-08-23T14:31:00Z with max 6.15%, due to checkout errors",
+          "payments logs show ERROR: payments-db: context deadline exceeded acquiring connection from pool (timeout=500ms)",
+          "checkout logs show ERROR: payments.Charge failed: rpc error: code = DeadlineExceeded desc = context deadline exceeded"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in payments started at 14:31 UTC, which matches the deploy of v2.14.0. The logs show connection timeout errors in payments-db, and checkout's error rate spiked as a result, confirming the chain of failures.",
+        "recommended_action": "Rollback the payments service to v2.13.9 or earlier, and investigate the connection pool timeout change."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 5732,
+        "cache_read_input_tokens": 30289,
+        "output_tokens": 1089,
+        "budget_exhausted": false,
+        "duration_ms": 42481,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q0-r3.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 1,
+      "question_text": "Checkout was failing for a while yesterday. What happened?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of payments service v2.14.0 introduced a connection pool timeout of 500ms, causing timeouts when acquiring connections from the database. This led to failures in the checkout service, which in turn caused frontend failures.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:31 UTC with max value 15.03, coinciding with deploy v2.14.0",
+          "Log message from payments service shows 'context deadline exceeded acquiring connection from pool (timeout=500ms)'",
+          "checkout service started failing with 'rpc error: code = DeadlineExceeded desc = context deadline exceeded' at 14:31 UTC",
+          "The rollback to v2.14.1 was performed at 15:45 UTC, and payments error rate returned to normal"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate in payments service started spiking at 14:31 UTC, coinciding with deploy v2.14.0. The logs show connection pool timeout errors which directly caused failures in the checkout service. A rollback to v2.14.1 was performed and the error rate returned to normal.",
+        "recommended_action": "Rollback the payments service to version v2.14.1 and investigate why the connection pool timeout was reduced so drastically in v2.14.0."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7952,
+        "cache_read_input_tokens": 26794,
+        "output_tokens": 1255,
+        "budget_exhausted": false,
+        "duration_ms": 52785,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q1-r1.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 1,
+      "question_text": "Checkout was failing for a while yesterday. What happened?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy to the payments service reduced the database connection pool timeout from 5000ms to 500ms, causing context deadline exceeded errors when acquiring connections. This led to checkout failures and ultimately frontend errors.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.14.0 deploy",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 2026-08-23T14:31:00Z with max 15.03%, and logs show 'context deadline exceeded acquiring connection from pool (timeout=500ms)'",
+          "checkout service error rate spiked at 2026-08-23T14:31:00Z with max 16.09%, and logs show 'payments.Charge failed: rpc error: code = DeadlineExceeded'",
+          "frontend service error rate spiked at 2026-08-23T14:31:00Z with max 6.15%, correlating with checkout errors",
+          "deploy of payments v2.14.0 occurred at 2026-08-23T14:31:00Z, reducing connection pool timeout to 500ms",
+          "rollback of payments to v2.14.1 occurred at 2026-08-23T15:45:00Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the payments service spiked at the time of the deploy, and logs show a context deadline exceeded error when acquiring a database connection. This caused checkout to fail, which in turn caused frontend errors.",
+        "recommended_action": "Rollback the payments service to version v2.14.1 and investigate why the connection pool timeout was reduced so drastically."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7937,
+        "cache_read_input_tokens": 26809,
+        "output_tokens": 1337,
+        "budget_exhausted": false,
+        "duration_ms": 58579,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q1-r2.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 1,
+      "question_text": "Checkout was failing for a while yesterday. What happened?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy to the payments service reduced the database connection pool timeout from 5000ms to 500ms, causing connection timeouts and leading to checkout failures. The issue was resolved by rolling back the change.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0 of payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 2026-08-23T14:31:00Z with max 15.03%",
+          "Deploy v2.14.0 of payments service was released at 2026-08-23T14:31:00Z with changes to connection pool timeout",
+          "ERROR log from payments service shows 'context deadline exceeded acquiring connection from pool (timeout=500ms)'",
+          "Frontend error rate spiked at 2026-08-23T14:31:00Z with max 6.15% as a result of checkout failures",
+          "Checkout error rate spiked at 2026-08-23T14:31:00Z with max 16.09%",
+          "Rollback deploy v2.14.1 was released at 2026-08-23T15:45:00Z to revert the timeout change"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the payments service spiked at 14:31 UTC, matching the deploy timestamp. The logs show connection pool timeout errors directly caused by the change in timeout configuration. This directly led to checkout failures and frontend errors.",
+        "recommended_action": "Rollback the payments service to a stable version and investigate why the connection pool timeout was reduced without sufficient load testing."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7699,
+        "cache_read_input_tokens": 26809,
+        "output_tokens": 1241,
+        "budget_exhausted": false,
+        "duration_ms": 54795,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q1-r3.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of payments service v2.14.0 reduced the database connection pool timeout from 5000ms to 500ms, causing context deadline exceeded errors when acquiring connections. This led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0 deploy of payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:31 UTC with max 12.58%, coinciding with deploy v2.14.0",
+          "payments service logs show 'context deadline exceeded acquiring connection from pool (timeout=500ms)' errors",
+          "checkout service started failing with 'DeadlineExceeded' errors at 14:31 UTC, confirming propagation of payments failure",
+          "frontend service error rate spiked at 14:31 UTC with max 6.15%, consistent with checkout failures",
+          "Deploy v2.14.0 reduced connection pool timeout from 5000ms to 500ms and tightened retry backoff"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the payments service spiked significantly at 14:31 UTC, coinciding with a deploy of v2.14.0 that reduced the connection pool timeout. The logs show context deadline exceeded errors when acquiring connections from the payments-db. These errors then propagated to checkout and frontend services.",
+        "recommended_action": "Rollback payments service to v2.14.1 which restores the connection pool timeout to 5000ms, and investigate why the timeout was too aggressive."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7959,
+        "cache_read_input_tokens": 26822,
+        "output_tokens": 1285,
+        "budget_exhausted": false,
+        "duration_ms": 57074,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q2-r1.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+      "repeat": 2,
+      "report": {
+        "summary": "A change in the payments service reduced the database connection pool timeout from 5000ms to 500ms, causing connection timeouts and leading to 503 errors in downstream services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments service deploy v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service deployed v2.14.0 at 2026-08-23T14:31:00Z with connection pool timeout reduced to 500ms",
+          "payments service error logs show 'context deadline exceeded acquiring connection from pool (timeout=500ms)' starting at 2026-08-23T14:31:45Z",
+          "checkout service error logs show 'payments.Charge failed: rpc error: code = DeadlineExceeded' starting at 2026-08-23T14:31:45Z",
+          "frontend service error logs show 'checkout service returned 503 Service Unavailable' starting at 2026-08-23T14:31:45Z",
+          "payments service deployed v2.14.1 at 2026-08-23T15:45:00Z as rollback"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error logs from the payments service directly show connection timeout issues, and the deploys show a change to connection pool timeout that matches this problem. The frontend and checkout services show correlated errors as downstream effects.",
+        "recommended_action": "Rollback the payments service to version v2.13.9 and investigate connection pool configuration."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 8167,
+        "cache_read_input_tokens": 26844,
+        "output_tokens": 1393,
+        "budget_exhausted": false,
+        "duration_ms": 59899,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q2-r2.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 2,
+      "question_text": "Users reported 503 errors on the website yesterday afternoon. Find the root cause.",
+      "repeat": 3,
+      "report": {
+        "summary": "The payments service was deployed with a connection pool timeout of 500ms, causing context timeouts when acquiring connections from the database. This led to elevated error rates in payments, which cascaded to checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0 deploy of payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:31Z with max 12.58%, coinciding with deploy v2.14.0",
+          "payments service error rate spiked again at 15:45Z with max 12.08%, coinciding with rollback to v2.14.1",
+          "logs show 'payments-db: context deadline exceeded acquiring connection from pool (timeout=500ms, pool_size=20, in_use=20)' errors in payments service",
+          "payments service depends on payments-db which is not showing elevated error rates, indicating the problem was in how payments service acquired connections",
+          "frontend service error rate spiked at 14:31Z with max 6.15%, correlating with checkout and payments errors"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in payments service at 14:31Z and 15:45Z correlate with deploys of v2.14.0 and rollback to v2.14.1, respectively. The logs show 'context deadline exceeded acquiring connection from pool' errors that directly explain the mechanism.",
+        "recommended_action": "Rollback payments service to v2.14.1 or fix connection pool timeout settings in v2.14.0"
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7699,
+        "cache_read_input_tokens": 26844,
+        "output_tokens": 1208,
+        "budget_exhausted": false,
+        "duration_ms": 52739,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q2-r3.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 3,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy (v2.14.0) to the payments service reduced the database connection pool timeout from 5000ms to 500ms, causing timeouts and leading to an incident. The rollback (v2.14.1) resolved the issue.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:31Z with max 16.09%, matching deploy v2.14.0 at 14:31Z",
+          "Logs from payments service show 'context deadline exceeded acquiring connection from pool (timeout=500ms)' errors starting at 14:31Z",
+          "Deploy v2.14.0 reduced connection pool timeout from 5000ms to 500ms, causing timeouts",
+          "Rollback deploy v2.14.1 at 15:45Z restored normal error rates"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in payments service at 14:31Z matches the deploy of v2.14.0, and logs show 'context deadline exceeded acquiring connection from pool' errors. The rollback at 15:45Z brought error rates back to normal.",
+        "recommended_action": "Investigate why the connection pool timeout was reduced so drastically and ensure future deploys have proper testing for such configuration changes."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7717,
+        "cache_read_input_tokens": 26806,
+        "output_tokens": 1166,
+        "budget_exhausted": false,
+        "duration_ms": 52729,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q3-r1.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 3,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy to the payments service reduced the database connection pool timeout from 5000ms to 500ms, causing timeouts when acquiring connections. This led to elevated error rates in payments, which cascaded to frontend and checkout services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0 deploy to payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 2026-08-23T14:31Z with max 11.8%, coinciding with deploy v2.14.0",
+          "payments-db connection timeout error logs at 2026-08-23T14:31Z show 'context deadline exceeded acquiring connection from pool (timeout=500ms)'",
+          "rollback deploy v2.14.1 occurred at 2026-08-23T15:45Z, after which error rates returned to normal",
+          "frontend service error rate peaked at 6.15% at 2026-08-23T14:42Z due to downstream failures in payments",
+          "checkout service error rate peaked at 16.09% at 2026-08-23T15:34Z due to downstream failures in payments"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the payments service increased dramatically at 14:31Z, matching a deploy with a change in connection pool timeout. Logs show 'context deadline exceeded acquiring connection from pool' errors. The frontend and checkout services also saw elevated error rates as a result.",
+        "recommended_action": "Rollback the problematic deploy and investigate why the connection pool timeout was reduced so drastically."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7699,
+        "cache_read_input_tokens": 26824,
+        "output_tokens": 1232,
+        "budget_exhausted": false,
+        "duration_ms": 54183,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q3-r2.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 3,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deployment to the payments service (v2.14.0) introduced a 500ms timeout on database connections, causing the service to fail when acquiring database connections, which led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Error rate for payments service spiked at 2026-08-23T14:31:00Z with version v2.14.0 deployed",
+          "Error rate for checkout and frontend services spiked around the same time as payments service",
+          "Log error in payments service shows 'context deadline exceeded acquiring connection from pool (timeout=500ms)'",
+          "Deployment of payments service v2.14.0 introduced a 500ms timeout on database connections",
+          "Rollback of payments service to v2.14.1 at 2026-08-23T15:45:00Z resolved the issue"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in the frontend and checkout services align with the deployment of payments service v2.14.0, which introduced a connection pool timeout change that caused the payments service to fail when acquiring database connections. The rollback of this deploy resolved the issue.",
+        "recommended_action": "Roll back the problematic deployment and investigate connection pool configuration in the payments service."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7699,
+        "cache_read_input_tokens": 26824,
+        "output_tokens": 1161,
+        "budget_exhausted": false,
+        "duration_ms": 48018,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q3-r3.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 4,
+      "question_text": "Did the inventory service cause the checkout errors yesterday?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of the payments service (v2.14.0) reduced the database connection pool timeout from 5000ms to 500ms, causing context deadline errors when acquiring connections. This led to increased error rates in payments and subsequently in checkout as it depends on payments.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0",
+        "affected_services": [
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 2026-08-23T14:31:00Z with max 15.48%, coinciding with deploy v2.14.0",
+          "checkout service error rate spiked at 2026-08-23T14:31:00Z with max 16.09%, following payments' spike",
+          "payments logs show 'context deadline exceeded acquiring connection from pool (timeout=500ms)' starting 2026-08-23T14:31:45Z",
+          "checkout logs show 'rpc error: code = DeadlineExceeded desc = context deadline exceeded' starting 2026-08-23T14:31:45Z",
+          "deploy v2.14.0 reduced connection pool timeout to 500ms, causing timeouts when acquiring connections"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the payments service spiked significantly around 14:31 UTC, coinciding with a deploy of version v2.14.0 that changed connection pool timeout settings. The logs show context deadline errors when acquiring connections from the payments-db. The checkout service also showed elevated error rates as it called payments, confirming the cascade.",
+        "recommended_action": "Rollback the payments service to version v2.14.1 which restored the connection pool timeout to 5000ms."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 0.6666666666666666,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 7951,
+        "cache_read_input_tokens": 26790,
+        "output_tokens": 1344,
+        "budget_exhausted": false,
+        "duration_ms": 58285,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 3,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q4-r1.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 4,
+      "question_text": "Did the inventory service cause the checkout errors yesterday?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of payments service v2.14.0 reduced the database connection pool timeout from 5000ms to 500ms, causing timeouts and elevated error rates in the payments service. This led to downstream failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 14:31 UTC, matching deploy v2.14.0",
+          "Log message 'payments-db: context deadline exceeded acquiring connection from pool (timeout=500ms, pool_size=20, in_use=20)' confirms the root cause",
+          "Checkout service showed error rate spikes at 14:31 UTC due to payments service failures",
+          "Frontend service showed 503 errors at 14:31 UTC from checkout service failures"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate of the payments service started rising sharply at 14:31 UTC, coinciding with a deploy of version v2.14.0. Logs show connection timeouts due to a reduced pool timeout. The frontend and checkout services also showed elevated error rates as downstream effects.",
+        "recommended_action": "Rollback payments service to version v2.14.1 as it contains the fix for connection pool timeout."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8441,
+        "cache_read_input_tokens": 37215,
+        "output_tokens": 1359,
+        "budget_exhausted": false,
+        "duration_ms": 59905,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q4-r2.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 4,
+      "question_text": "Did the inventory service cause the checkout errors yesterday?",
+      "repeat": 3,
+      "error": "exceeded max turns (8) without a report: the model wrote a tool call as text on the final turn",
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 0,
+        "pass": false
+      },
+      "stats": {
+        "turns": 8,
+        "input_tokens": 1636,
+        "cache_read_input_tokens": 23802,
+        "output_tokens": 392,
+        "budget_exhausted": false,
+        "duration_ms": 16727,
+        "tool_calls": {
+          "list_services": 1,
+          "query_metrics": 1
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 6
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q4-r3.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 14:00 and 16:00 UTC on 2026-08-23.",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy (v2.14.0) reduced the payment database connection pool timeout from 5000ms to 500ms, causing connection exhaustion and timeouts. This led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0 deploy to payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:32Z with max 11.8%, coinciding with deploy v2.14.0",
+          "Log message 'payments-db: context deadline exceeded acquiring connection from pool (timeout=500ms, pool_size=20, in_use=20)' confirms the root cause",
+          "checkout service error rate spiked at 14:32Z with max 15.48% as it failed to get payment connections",
+          "frontend service error rate spiked at 14:32Z with max 6.15% due to checkout failures",
+          "Deploy v2.14.0 reduced connection pool timeout from 5000ms to 500ms, causing connection exhaustion"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in payments service started at 14:32, exactly when v2.14.0 was deployed. Logs show the root cause as 'context deadline exceeded acquiring connection from pool' with timeout set to 500ms. The error then propagated up through checkout and frontend services.",
+        "recommended_action": "Rollback payments service to v2.13.0 or earlier, and investigate why the connection pool was exhausted with such a tight timeout."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 9133,
+        "cache_read_input_tokens": 28742,
+        "output_tokens": 1382,
+        "budget_exhausted": false,
+        "duration_ms": 59649,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q5-r1.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 14:00 and 16:00 UTC on 2026-08-23.",
+      "repeat": 2,
+      "report": {
+        "summary": "The payments service experienced elevated error rates due to a deploy (v2.14.0) that reduced the database connection pool timeout from 5000ms to 500ms, causing timeouts when acquiring connections. This led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:32 UTC",
+          "deploy v2.14.0 was released at 14:31 UTC to payments service",
+          "logs show 'payments-db: context deadline exceeded acquiring connection from pool (timeout=500ms, pool_size=20, in_use=20)'",
+          "rollback deploy v2.14.1 occurred at 15:45 UTC",
+          "checkout service error rate spiked at 14:32 UTC due to calls to payments failing",
+          "frontend service error rate spiked at 14:32 UTC due to calls to checkout failing"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rates in payments service started at 14:32 UTC, matching the deploy of v2.14.0. The logs show context deadline exceeded errors when acquiring connections from the payments-db pool with a 500ms timeout. The rollback at 15:45 fixed the issue.",
+        "recommended_action": "Rollback the payments service to v2.14.0 and investigate why the connection pool timeout was reduced to 500ms."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 9165,
+        "cache_read_input_tokens": 28780,
+        "output_tokens": 1402,
+        "budget_exhausted": false,
+        "duration_ms": 65983,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q5-r2.jsonl"
+    },
+    {
+      "scenario": "payments-pool-timeout",
+      "question": 5,
+      "question_text": "Investigate the elevated error rates between 14:00 and 16:00 UTC on 2026-08-23.",
+      "repeat": 3,
+      "report": {
+        "summary": "The payments service experienced elevated error rates due to a change in v2.14.0 that reduced the database connection pool timeout from 5000ms to 500ms, causing timeouts when acquiring connections. This led to cascading failures in dependent services checkout and frontend.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.14.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Error rate for payments service spiked at 2026-08-23T14:32:00Z with max 11.8%, lasting until 2026-08-23T15:44:00Z",
+          "Error rate for checkout service spiked at 2026-08-23T14:32:00Z with max 15.48%, lasting until 2026-08-23T15:44:00Z",
+          "Error rate for frontend service spiked at 2026-08-23T14:32:00Z with max 6.15%, lasting until 2026-08-23T15:44:00Z",
+          "Deploy of payments service version v2.14.0 occurred at 2026-08-23T14:31:00Z",
+          "Log message from payments service: \"payments-db: context deadline exceeded acquiring connection from pool (timeout=500ms, pool_size=20, in_use=20)\" at 2026-08-23T14:31:45Z"
+        ],
+        "confidence": "high",
+        "confidence_reason": "Direct evidence from logs shows the payments service failing to acquire database connections due to a timeout of 500ms, which aligns with the deploy of v2.14.0 that changed connection pool timeout settings.",
+        "recommended_action": "Rollback the payments service to version v2.13.9 or restore the previous connection pool timeout setting of 5000ms."
+      },
+      "grade": {
+        "root_cause_service": true,
+        "triggering_change": true,
+        "affected_recall": 1,
+        "pass": true
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 8912,
+        "cache_read_input_tokens": 28780,
+        "output_tokens": 1532,
+        "budget_exhausted": false,
+        "duration_ms": 67437,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/payments-pool-timeout-q5-r3.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 0,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 1,
+      "report": {
+        "summary": "A deploy of the payments service (v2.16.0) introduced a regression causing payment charges to be declined due to insufficient funds, which cascaded to checkout and frontend services failing to process orders.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.16.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 14:05 UTC, matching deploy v2.16.0 timestamp",
+          "Checkout service error rate spiked at 14:05 UTC, coinciding with payments errors",
+          "Frontend service error rate spiked at 14:05 UTC, due to failed checkout requests",
+          "Log entry from payments service shows 'charge declined by issuer: insufficient_funds' at 14:09:45 UTC",
+          "Deploy v2.16.0 of payments service was released at 14:05 UTC with gateway SDK bump"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in the payments service at 14:05 UTC matches the deploy timestamp. The error logs show 'insufficient_funds' which directly correlates with the spike in checkout errors caused by failed payments.",
+        "recommended_action": "Rollback payments service to previous version (v2.15.0) to resolve the payment processing failures."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 10371,
+        "cache_read_input_tokens": 35805,
+        "output_tokens": 1276,
+        "budget_exhausted": false,
+        "duration_ms": 61922,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q0-r1.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 0,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of payments service v2.16.0 introduced a regression that caused payment charges to be declined due to insufficient funds, leading to elevated error rates across the checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 14:05 UTC (max 0.46), matching deploy v2.16.0 timestamp",
+          "Deploy v2.16.0 for payments service was released at 14:05 UTC by alice",
+          "Error logs in payments service show 'charge declined by issuer: insufficient_funds' at 14:09 UTC"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate in the payments service started rising at 14:05, which matches the deploy time of v2.16.0. The logs show 'charge declined by issuer: insufficient_funds' errors that correlate with the spike in errors.",
+        "recommended_action": "Investigate the payment gateway SDK bump in v2.16.0 for potential misconfiguration or incompatible changes."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8254,
+        "cache_read_input_tokens": 37952,
+        "output_tokens": 1239,
+        "budget_exhausted": false,
+        "duration_ms": 57176,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q0-r2.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 0,
+      "question_text": "Was there a production incident yesterday? If so, what caused it?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of the payments service (v2.16.0) introduced a regression that caused payment charges to be declined by the issuer due to insufficient funds, which cascaded to the checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0 of payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 2026-11-03T14:05:00Z, matching the deploy timestamp",
+          "Deploy v2.16.0 of payments service was shipped at 2026-11-03T14:05:00Z",
+          "Logs from payments service show 'charge declined by issuer: insufficient_funds' error at 2026-11-03T14:09:45Z",
+          "Checkout service began failing around 2026-11-03T14:05:00Z due to payments failures",
+          "Frontend service began failing around 2026-11-03T14:05:00Z as a result of checkout failures"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in the payments service started at 14:05, which matches the deploy timestamp. The logs show 'charge declined by issuer: insufficient_funds' errors, and these propagated to checkout and frontend services.",
+        "recommended_action": "Rollback the payments service to the previous version (v2.15.0) and investigate why the payment gateway is rejecting valid transactions."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8137,
+        "cache_read_input_tokens": 38064,
+        "output_tokens": 1327,
+        "budget_exhausted": false,
+        "duration_ms": 58670,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q0-r3.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 1,
+      "question_text": "Did yesterday's payments deploy break anything?",
+      "repeat": 1,
+      "report": {
+        "summary": "The payments service deploy (v2.16.0) introduced a regression that caused card charges to be declined with 'insufficient_funds' error, leading to downstream failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0 deploy of payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 2026-11-03T14:05:00Z, coinciding with deploy v2.16.0",
+          "Log entry 'charge declined by issuer: insufficient_funds' appeared at 2026-11-03T14:09:45Z in payments service",
+          "Checkout service error rate spiked at 2026-11-03T12:00:00Z, showing downstream impact from payments failure",
+          "Frontend service error rate spiked at 2026-11-03T12:00:00Z, showing downstream impact from checkout failure"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in payments started at the time of the deploy, and logs show a specific error message 'charge declined by issuer: insufficient_funds' which is consistent with the change in the payment gateway SDK.",
+        "recommended_action": "Rollback the payments service to the previous version (v2.15.0) and investigate why the new SDK version is causing charge declines."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8358,
+        "cache_read_input_tokens": 38016,
+        "output_tokens": 1391,
+        "budget_exhausted": false,
+        "duration_ms": 61706,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q1-r1.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 1,
+      "question_text": "Did yesterday's payments deploy break anything?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of the payments service (v2.16.0) introduced a regression where valid payment transactions were being rejected with 'charge declined by issuer: insufficient_funds' errors, causing downstream failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments service deploy v2.16.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service deployed at 2026-11-03T14:05:00Z (v2.16.0)",
+          "Error rate in checkout service spiked to 0.46 at 2026-11-03T12:00:00Z",
+          "Error rate in frontend service spiked to 0.34 at 2026-11-03T12:00:00Z",
+          "Payments service logs show 'charge declined by issuer: insufficient_funds' errors starting 2026-11-03T14:09:45Z",
+          "The spike in checkout and frontend error rates began shortly after the payments deploy"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and frontend services correlate with the payments service deploy at 14:05 UTC. The logs from payments show 'charge declined by issuer: insufficient_funds' errors which explain the downstream failures.",
+        "recommended_action": "Investigate why the payment gateway is rejecting valid transactions due to 'insufficient_funds' after the SDK update."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8363,
+        "cache_read_input_tokens": 38038,
+        "output_tokens": 1396,
+        "budget_exhausted": false,
+        "duration_ms": 62631,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q1-r2.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 1,
+      "question_text": "Did yesterday's payments deploy break anything?",
+      "repeat": 3,
+      "report": {
+        "summary": "A deploy of the payments service (v2.16.0) introduced a regression that caused payment gateway charges to be incorrectly declined due to 'insufficient_funds', leading to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments service v2.16.0 deploy at 2026-11-03T14:05:00Z",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Error rate for checkout service spiked to 0.46 at 12:00 UTC on 2026-11-03",
+          "Error rate for frontend service spiked to 0.34 at 12:00 UTC on 2026-11-03",
+          "Payments service deployed v2.16.0 at 14:05 UTC on 2026-11-03",
+          "Error logs in payments service show 'charge declined by issuer: insufficient_funds' at 14:09 UTC",
+          "The spike in checkout and frontend errors started around the same time as the payments deploy"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spikes in checkout and frontend services correlate with the payments service deploy at 14:05 UTC. The logs show 'insufficient_funds' errors originating from payments, which explains the downstream failures in checkout and frontend.",
+        "recommended_action": "Investigate why the payment gateway is rejecting valid transactions due to 'insufficient_funds'. Consider rolling back the payments service if the issue persists."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8366,
+        "cache_read_input_tokens": 38038,
+        "output_tokens": 1420,
+        "budget_exhausted": false,
+        "duration_ms": 62428,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q1-r3.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 2,
+      "question_text": "A customer said checkout was failing yesterday afternoon. Can you check?",
+      "repeat": 1,
+      "report": {
+        "summary": "The checkout service experienced a spike in error rates due to shipping address validation failures. This caused customers to be unable to complete purchases, with the inventory service also showing elevated errors as a result of the checkout failures.",
+        "root_cause_service": "checkout",
+        "triggering_change": "Order validation logic in checkout service changed to reject orders with certain postcode formats",
+        "affected_services": [
+          "checkout",
+          "inventory"
+        ],
+        "evidence": [
+          "Checkout service had an error rate peaking at 46% on 2026-11-03T12:00:00Z",
+          "Logs from checkout service show ERROR: order validation failed: shipping address postcode invalid",
+          "Inventory service had an error rate peaking at 34% on 2026-11-03T12:00:00Z",
+          "No deploys found for inventory service during the incident time window"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate for checkout service peaked at 46% during the reported time period, and logs show specific error messages about shipping address validation failures. The inventory service also showed elevated error rates, indicating it was impacted by the checkout service's calls to it.",
+        "recommended_action": "Investigate the shipping address validation logic in checkout service, as it appears to be rejecting valid orders due to postcode validation. The change that caused this should be identified and potentially rolled back."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "checkout",
+          "inventory"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 8,
+        "input_tokens": 6629,
+        "cache_read_input_tokens": 47715,
+        "output_tokens": 1309,
+        "budget_exhausted": true,
+        "duration_ms": 53494,
+        "tool_calls": {
+          "get_deploys": 2,
+          "list_services": 1,
+          "query_logs": 2,
+          "query_metrics": 5
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q2-r1.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 2,
+      "question_text": "A customer said checkout was failing yesterday afternoon. Can you check?",
+      "repeat": 2,
+      "report": {
+        "summary": "A deploy of the payments service (v2.16.0) introduced a regression causing payment processing failures due to incorrect handling of charge declines, which led to checkout and frontend errors.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0 of payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service error rate spiked at 14:05Z, matching deploy timestamp",
+          "Deploy v2.16.0 of payments service was released at 14:05Z",
+          "Logs from payments service show 'charge declined by issuer: insufficient_funds' errors",
+          "Checkout service error rate increased after 14:05Z due to payment failures",
+          "Frontend service error rate increased after 14:05Z as a result of checkout failures"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate in the payments service started rising sharply at 14:05Z, coinciding with a deploy of version v2.16.0. Logs from the payments service show 'charge declined by issuer: insufficient_funds' errors, which caused the checkout service to fail when processing payments. The frontend service also showed elevated error rates as a result.",
+        "recommended_action": "Rollback payments service to previous version v2.15.0 to resolve the issue"
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8254,
+        "cache_read_input_tokens": 37946,
+        "output_tokens": 1276,
+        "budget_exhausted": false,
+        "duration_ms": 57560,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q2-r2.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 2,
+      "question_text": "A customer said checkout was failing yesterday afternoon. Can you check?",
+      "repeat": 3,
+      "report": {
+        "summary": "The payments service experienced a regression after a deploy (v2.16.0) that bumped the gateway SDK, causing payment charges to be declined with 'insufficient_funds' reason. This led to checkout failures as orders couldn't complete.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0 deploy to payments service",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Payments service had error rate spike starting at 2026-11-03T12:27:27Z with 'insufficient_funds' message",
+          "Checkout service had error rate spike starting at 2026-11-03T12:00:00Z with 'shipping address postcode invalid' message",
+          "Deploy to payments service at 2026-11-03T14:05:00Z (v2.16.0) likely caused the issue by bumping gateway SDK to 3.3.0 and adding idempotency-key logging",
+          "Frontend service error rate was consistently around 0.3 during the incident period"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error logs from the payments service show a specific decline reason 'insufficient_funds' that correlates with the timing of the deploy. The checkout service shows validation errors which are a downstream effect of payment failures.",
+        "recommended_action": "Rollback payments service to v2.15.0 to revert the gateway SDK change that introduced the issue."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 5,
+        "input_tokens": 6241,
+        "cache_read_input_tokens": 23382,
+        "output_tokens": 1285,
+        "budget_exhausted": false,
+        "duration_ms": 50722,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q2-r3.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 3,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 1,
+      "report": {
+        "summary": "The payments service deploy v2.16.0 introduced a regression that caused payment processing failures, leading to checkout errors as the checkout service could not complete transactions.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0 of payments service",
+        "affected_services": [
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Checkout service error rate spiked at 14:00 UTC, peaking at 0.46 (vs baseline ~0.3), coinciding with a payments service deploy at 14:05 UTC.",
+          "Payments service had an error rate of 0.23 (baseline) but logs show 'charge declined by issuer: insufficient_funds' errors starting 14:09 UTC.",
+          "The payments service deploy v2.16.0 included a gateway SDK bump to 3.3.0 that likely changed how payment declines are handled, causing the checkout service to fail on payment processing."
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in the checkout service aligns with a deploy of the payments service at 14:05 UTC, and logs from the payments service show charge failures due to insufficient funds. This directly caused checkout errors as it failed to process payments.",
+        "recommended_action": "Rollback the payments service to the previous version (v2.15.0) to restore payment processing functionality."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 8,
+        "input_tokens": 6150,
+        "cache_read_input_tokens": 47157,
+        "output_tokens": 1311,
+        "budget_exhausted": true,
+        "duration_ms": 46657,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q3-r1.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 3,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 2,
+      "report": {
+        "summary": "The frontend service deployed a new version that introduced a bug causing invalid shipping address postcodes to be submitted, which led to checkout failures and subsequently payment failures.",
+        "root_cause_service": "frontend",
+        "triggering_change": "frontend v9.12.0",
+        "affected_services": [
+          "checkout",
+          "frontend",
+          "payments"
+        ],
+        "evidence": [
+          "checkout error rate spiked at 15:00 UTC",
+          "frontend deployed v9.12.0 at 15:40 UTC",
+          "checkout logs show 'order validation failed: shipping address postcode invalid'",
+          "payments logs show 'charge declined by issuer: insufficient_funds'",
+          "The frontend change likely introduced a bug in how it processes or validates user input for checkout"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in checkout started at 15:00 UTC, which matches the deployment of frontend v9.12.0. The logs show that the checkout service is failing due to invalid shipping address postcodes, and the payments service fails due to insufficient funds, both likely caused by the frontend change.",
+        "recommended_action": "Rollback the frontend service to the previous version (v9.11.0) and investigate the root cause of the invalid postcode validation logic."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8421,
+        "cache_read_input_tokens": 38000,
+        "output_tokens": 1407,
+        "budget_exhausted": false,
+        "duration_ms": 61163,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q3-r2.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 3,
+      "question_text": "why did checkout error rate spike yesterday afternoon?",
+      "repeat": 3,
+      "report": {
+        "summary": "The checkout service error rate spiked due to a deploy of the payments service (v2.16.0) that introduced a new gateway SDK version. This caused payment charges to be declined, leading to errors in the checkout service which depends on payments.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments v2.16.0",
+        "affected_services": [
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Checkout service error rate spiked at 2026-11-03T14:05:00Z, matching the time of the payments service deploy v2.16.0",
+          "Payments service deploy v2.16.0 was released at 2026-11-03T14:05:00Z with a gateway SDK bump to 3.3.0",
+          "Error logs in payments service show \"charge declined by issuer: insufficient_funds\" at 2026-11-03T14:09:45Z",
+          "Checkout service error rate peaked at 0.46 around the same time as the payments service deploy and error logs"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in the checkout service aligns with a deploy of the payments service that introduced a new gateway SDK version. Logs from the payments service show declined charges, and the checkout service's error rate increased correspondingly as it calls payments.",
+        "recommended_action": "Investigate why the new gateway SDK version is causing charge declines, possibly due to stricter validation or changed behavior in the external payment processor."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 8,
+        "input_tokens": 6127,
+        "cache_read_input_tokens": 47170,
+        "output_tokens": 1393,
+        "budget_exhausted": true,
+        "duration_ms": 52790,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 4
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q3-r3.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 4,
+      "question_text": "Check whether anything was broken between 12:00 and 18:00 UTC on 2026-11-03.",
+      "repeat": 1,
+      "report": {
+        "summary": "The payments service experienced an error spike at 14:05 UTC due to a deploy of v2.16.0 that changed the payment gateway SDK, causing charge declines due to insufficient funds, which led to cascading failures in checkout and frontend services.",
+        "root_cause_service": "payments",
+        "triggering_change": "payments service v2.16.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:05 UTC",
+          "payments service v2.16.0 deployed at 14:05 UTC",
+          "error log message 'charge declined by issuer: insufficient_funds' in payments service",
+          "checkout service error rate spiked at 14:05 UTC, following payments service spike",
+          "frontend service error rate spiked at 14:05 UTC, following checkout service spike"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate spike in the payments service started at 14:05, coinciding with a deploy of version v2.16.0. The logs show 'charge declined by issuer: insufficient_funds' errors, which are consistent with a change in the payment gateway behavior. This caused checkout failures and subsequently frontend failures.",
+        "recommended_action": "Rollback the payments service to v2.15.0 to restore normal payment processing."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8736,
+        "cache_read_input_tokens": 39461,
+        "output_tokens": 1351,
+        "budget_exhausted": false,
+        "duration_ms": 60855,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 5,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q4-r1.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 4,
+      "question_text": "Check whether anything was broken between 12:00 and 18:00 UTC on 2026-11-03.",
+      "repeat": 2,
+      "report": {
+        "summary": "The payments service experienced an increase in declined transactions due to a change in the payment gateway SDK from v2.15.0 to v2.16.0, which caused transaction failures that propagated to dependent services.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "Error rate for payments service started rising sharply at 14:05 UTC, matching deploy v2.16.0",
+          "The deploy v2.16.0 bumped the gateway SDK to 3.3.0",
+          "Logs show 'charge declined by issuer: insufficient_funds' error messages in payments service",
+          "Frontend and checkout services also showed elevated error rates, correlating with the payments issue"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate in the payments service started rising sharply at 14:05 UTC, matching the deploy of version v2.16.0. The logs show 'charge declined by issuer: insufficient_funds' errors which are consistent with the change in the gateway SDK version.",
+        "recommended_action": "Rollback the payments service to the previous version (v2.15.0) to restore normal functionality."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8587,
+        "cache_read_input_tokens": 39376,
+        "output_tokens": 1251,
+        "budget_exhausted": false,
+        "duration_ms": 58680,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 4,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q4-r2.jsonl"
+    },
+    {
+      "scenario": "quiet-day",
+      "question": 4,
+      "question_text": "Check whether anything was broken between 12:00 and 18:00 UTC on 2026-11-03.",
+      "repeat": 3,
+      "report": {
+        "summary": "The payments service experienced an error spike due to a faulty upgrade of the payment gateway SDK in version v2.16.0, which caused charge declines instead of processing payments successfully.",
+        "root_cause_service": "payments",
+        "triggering_change": "v2.16.0 payments service deployment",
+        "affected_services": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "evidence": [
+          "payments service error rate spiked at 14:05 UTC",
+          "payments v2.16.0 deployed at 14:05 UTC",
+          "error logs show 'charge declined by issuer' messages",
+          "checkout service error rate correlated with payments service errors"
+        ],
+        "confidence": "high",
+        "confidence_reason": "The error rate in the payments service started rising at 14:05, right when v2.16.0 was deployed. The logs show a high volume of 'charge declined by issuer' errors, which are consistent with an issue in the payment gateway integration caused by the SDK upgrade.",
+        "recommended_action": "Rollback the payments service to v2.15.0 and investigate the payment gateway SDK upgrade for compatibility issues."
+      },
+      "grade": {
+        "root_cause_service": false,
+        "triggering_change": false,
+        "affected_recall": 1,
+        "wrongly_affected": [
+          "frontend",
+          "checkout",
+          "payments"
+        ],
+        "pass": false
+      },
+      "stats": {
+        "turns": 6,
+        "input_tokens": 8834,
+        "cache_read_input_tokens": 39623,
+        "output_tokens": 1398,
+        "budget_exhausted": false,
+        "duration_ms": 63086,
+        "tool_calls": {
+          "get_deploys": 1,
+          "list_services": 1,
+          "query_logs": 6,
+          "query_metrics": 6
+        },
+        "tool_errors": 0,
+        "rejected_reports": 0,
+        "text_tool_calls": 0
+      },
+      "trace_path": "traces/eval-20261220T160452Z/quiet-day-q4-r3.jsonl"
+    }
+  ]
+}

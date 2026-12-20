@@ -8,6 +8,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -133,7 +134,7 @@ func DefaultConfig() Config {
 // Agent runs the loop. Note what it does *not* know about: the dataset.
 // Tools are just "list the definitions, call one by name", so the loop
 // works the same whether a tool reads in-memory JSON, queries ClickHouse,
-// or (stage 3) is served by an MCP server.
+// or (stage 4) is served by an MCP server.
 type Agent struct {
 	client   LLM
 	registry *tools.Registry
@@ -216,10 +217,14 @@ func (a *Agent) run(ctx context.Context, question string, stats *runStats) (*Rep
 		resp, err := a.client.CreateMessage(ctx, req)
 		latency := time.Since(start)
 		if err != nil {
+			// malformed_output tells a model that wrote something the
+			// server couldn't parse apart from a server that is down: the
+			// first is the agent failing, the second infrastructure.
 			a.tracer.Event("llm_error", map[string]any{
-				"turn":       turn,
-				"latency_ms": latency.Milliseconds(),
-				"error":      err.Error(),
+				"turn":             turn,
+				"latency_ms":       latency.Milliseconds(),
+				"error":            err.Error(),
+				"malformed_output": errors.Is(err, claude.ErrMalformedOutput),
 			})
 			return nil, fmt.Errorf("turn %d: %w", turn, err)
 		}
@@ -430,7 +435,7 @@ func (a *Agent) finish(stats runStats, report *Report, err error) {
 // toAPITools converts our tool definitions into the Messages API's tool
 // type. They have the same fields today, but they're separate types on
 // purpose: tools describes what a tool is, claude describes what goes on the
-// wire to one particular model API. An MCP server (stage 3) would describe
+// wire to one particular model API. An MCP server (stage 4) would describe
 // the same tools in its own protocol's shape.
 func toAPITools(defs []tools.Definition) []claude.Tool {
 	out := make([]claude.Tool, len(defs))

@@ -36,6 +36,11 @@ type RunStats struct {
 	// failed (after the client's retries): an infrastructure problem, not
 	// something the agent got wrong.
 	ModelError bool `json:"model_error,omitempty"`
+	// MalformedOutput is set when the run failed because the server couldn't
+	// parse what the model wrote (a broken tool call). The API call failed,
+	// but the model did, not the infrastructure: the run counts as a
+	// failure and the eval goes on.
+	MalformedOutput bool `json:"malformed_output,omitempty"`
 }
 
 // ReadTrace reads a run's JSONL trace. Reading the trace rather than asking
@@ -62,6 +67,8 @@ func ReadTrace(path string) (RunStats, error) {
 			IsError bool   `json:"is_error"`
 			// llm_response
 			TextToolCall bool `json:"text_tool_call"`
+			// llm_error
+			MalformedOutput bool `json:"malformed_output"`
 			// run_end
 			Turns           int  `json:"turns"`
 			InputTokens     int  `json:"total_input_tokens"`
@@ -89,7 +96,11 @@ func ReadTrace(path string) (RunStats, error) {
 				stats.TextToolCalls++
 			}
 		case "llm_error":
-			stats.ModelError = true
+			if ev.MalformedOutput {
+				stats.MalformedOutput = true
+			} else {
+				stats.ModelError = true
+			}
 		case "run_end":
 			sawEnd = true
 			stats.Turns = ev.Turns
