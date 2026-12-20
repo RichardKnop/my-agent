@@ -3,8 +3,8 @@ package eval
 import (
 	"strings"
 
-	"github.com/richardknop/my-agent/internal/agent"
-	"github.com/richardknop/my-agent/internal/data"
+	"github.com/richardknop/rca/internal/agent"
+	"github.com/richardknop/rca/internal/data"
 )
 
 // Grade is how one report scored against a scenario's expected answer.

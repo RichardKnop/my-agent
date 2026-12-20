@@ -25,9 +25,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/richardknop/my-agent/internal/agent"
-	"github.com/richardknop/my-agent/internal/claude"
-	"github.com/richardknop/my-agent/internal/eval"
+	"github.com/richardknop/rca/internal/agent"
+	"github.com/richardknop/rca/internal/claude"
+	"github.com/richardknop/rca/internal/eval"
 )
 
 func main() {

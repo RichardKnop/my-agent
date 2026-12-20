@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/richardknop/my-agent/internal/agent"
+	"github.com/richardknop/rca/internal/agent"
 )
 
 // RunStats are the process measurements of one run, read from its trace.

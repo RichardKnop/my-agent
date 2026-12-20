@@ -13,10 +13,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/richardknop/my-agent/internal/claude"
-	"github.com/richardknop/my-agent/internal/data"
-	"github.com/richardknop/my-agent/internal/tools"
-	"github.com/richardknop/my-agent/internal/trace"
+	"github.com/richardknop/rca/internal/claude"
+	"github.com/richardknop/rca/internal/data"
+	"github.com/richardknop/rca/internal/tools"
+	"github.com/richardknop/rca/internal/trace"
 )
 
 // These tests drive the agent loop with a scripted fake model instead of a

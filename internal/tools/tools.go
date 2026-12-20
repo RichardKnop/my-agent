@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/richardknop/my-agent/internal/data"
+	"github.com/richardknop/rca/internal/data"
 )
 
 // Definition describes one tool independently of any model API or

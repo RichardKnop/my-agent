@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/richardknop/my-agent/internal/claude"
+	"github.com/richardknop/rca/internal/claude"
 )
 
 func TestTruncationSuspected(t *testing.T) {

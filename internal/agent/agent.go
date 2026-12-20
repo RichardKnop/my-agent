@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/richardknop/my-agent/internal/claude"
-	"github.com/richardknop/my-agent/internal/tools"
-	"github.com/richardknop/my-agent/internal/trace"
+	"github.com/richardknop/rca/internal/claude"
+	"github.com/richardknop/rca/internal/tools"
+	"github.com/richardknop/rca/internal/trace"
 )
 
 const systemPrompt = `You are an incident-investigation agent for an e-commerce platform.

@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/richardknop/my-agent/internal/data"
+	"github.com/richardknop/rca/internal/data"
 )
 
 // loadTestStore loads the real generated dataset so these tests exercise

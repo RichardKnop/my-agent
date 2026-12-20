@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/richardknop/my-agent/internal/agent"
-	"github.com/richardknop/my-agent/internal/data"
-	"github.com/richardknop/my-agent/internal/tools"
-	"github.com/richardknop/my-agent/internal/trace"
+	"github.com/richardknop/rca/internal/agent"
+	"github.com/richardknop/rca/internal/data"
+	"github.com/richardknop/rca/internal/tools"
+	"github.com/richardknop/rca/internal/trace"
 )
 
 // Runner runs the real agent loop against scenarios. It takes the model as
