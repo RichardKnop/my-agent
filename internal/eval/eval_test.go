@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -505,4 +506,31 @@ func TestRunnerStopsWhenTheModelIsUnavailable(t *testing.T) {
 	require.Len(t, results, 1, "no runs after the failing one")
 	assert.True(t, results[0].Stats.ModelError)
 	assert.Equal(t, 1, llm.calls)
+}
+
+// A malformed-output error is a failed API call too, but the model failed,
+// not the server: the run is recorded as a failure and the eval goes on.
+func TestRunnerContinuesAfterMalformedModelOutput(t *testing.T) {
+	t.Parallel()
+
+	sc, err := LoadScenario(filepath.Join("..", "..", "evals", "payments-pool-timeout"))
+	require.NoError(t, err)
+	sc.Questions = sc.Questions[:2]
+	llm := &scriptedLLM{t: t, replies: []scriptedReply{
+		{err: fmt.Errorf("messages api error (status 500): XML syntax error: %w", claude.ErrMalformedOutput)},
+		toolUse("c1", agent.SubmitReportToolName, `{"summary": "pool timeout", "root_cause_service": "payments",
+			"triggering_change": "payments v2.14.0", "affected_services": ["payments"], "evidence": ["x"],
+			"confidence": "high", "confidence_reason": "x", "recommended_action": "x"}`),
+	}}
+	runner := &Runner{LLM: llm, Config: agent.DefaultConfig(), TraceDir: t.TempDir()}
+
+	results, err := runner.RunScenario(context.Background(), sc, 1, nil)
+
+	require.NoError(t, err)
+	require.Len(t, results, 2, "the eval went on to the next question")
+	assert.True(t, results[0].Stats.MalformedOutput)
+	assert.False(t, results[0].Stats.ModelError)
+	assert.Contains(t, results[0].Error, "XML syntax error")
+	assert.False(t, results[0].Grade.Pass)
+	assert.Empty(t, results[1].Error)
 }

@@ -3,6 +3,7 @@ package claude
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -57,4 +58,55 @@ func TestCreateMessageAgainstLocalServer(t *testing.T) {
 	assert.Equal(t, "tool_use", resp.StopReason)
 	require.Len(t, resp.Content, 1)
 	assert.Equal(t, "list_services", resp.Content[0].Name)
+}
+
+// Ollama answers 500 when it can't parse a tool call the model wrote. That
+// is the model's failure, not an outage: it's marked ErrMalformedOutput and
+// not retried, since the same request tends to produce the same output.
+func TestCreateMessageMalformedModelOutput(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name          string
+		message       string
+		wantMalformed bool
+	}{
+		{name: "broken tool call", message: "XML syntax error on line 15: element <function> closed by </parameter>", wantMalformed: true},
+		{name: "other server error", message: "model runner has unexpectedly stopped", wantMalformed: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			requests := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requests++
+				w.WriteHeader(http.StatusInternalServerError)
+				body, err := json.Marshal(map[string]any{
+					"type": "error", "error": map[string]any{"type": "api_error", "message": tc.message},
+				})
+				assert.NoError(t, err)
+				_, _ = w.Write(body)
+			}))
+			defer srv.Close()
+
+			// A cancelled context stops the retry backoff right away, so the
+			// retryable case doesn't wait seconds; it still shows a retry
+			// was attempted, because the error is the context's.
+			ctx, cancel := context.WithCancel(context.Background())
+			if tc.wantMalformed {
+				defer cancel()
+			} else {
+				cancel()
+			}
+			_, err := NewClient("", srv.URL).CreateMessage(ctx, Request{Model: "qwen3-coder", MaxTokens: 100})
+
+			require.Error(t, err)
+			assert.Equal(t, tc.wantMalformed, errors.Is(err, ErrMalformedOutput))
+			if tc.wantMalformed {
+				assert.Contains(t, err.Error(), "XML syntax error")
+				assert.Equal(t, 1, requests, "not retried")
+			} else {
+				assert.ErrorIs(t, err, context.Canceled, "retried: waiting on backoff when the context ended")
+			}
+		})
+	}
 }

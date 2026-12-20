@@ -59,8 +59,10 @@ var submitReportTool = claude.Tool{
 			},
 			"root_cause_service": map[string]any{
 				"type": "string",
-				"description": "Name of the service where the problem originated, exactly as " +
-					"list_services returns it. Empty string if you found no incident.",
+				"description": "Name of the service where the chain of failures started, exactly as " +
+					"list_services returns it. This may not be the service with the worst errors: " +
+					"a service can fail because of what another service did to it. Empty string if " +
+					"you found no incident.",
 			},
 			"triggering_change": map[string]any{
 				"type": "string",

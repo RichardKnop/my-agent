@@ -8,6 +8,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -216,10 +217,14 @@ func (a *Agent) run(ctx context.Context, question string, stats *runStats) (*Rep
 		resp, err := a.client.CreateMessage(ctx, req)
 		latency := time.Since(start)
 		if err != nil {
+			// malformed_output tells a model that wrote something the
+			// server couldn't parse apart from a server that is down: the
+			// first is the agent failing, the second infrastructure.
 			a.tracer.Event("llm_error", map[string]any{
-				"turn":       turn,
-				"latency_ms": latency.Milliseconds(),
-				"error":      err.Error(),
+				"turn":             turn,
+				"latency_ms":       latency.Milliseconds(),
+				"error":            err.Error(),
+				"malformed_output": errors.Is(err, claude.ErrMalformedOutput),
 			})
 			return nil, fmt.Errorf("turn %d: %w", turn, err)
 		}

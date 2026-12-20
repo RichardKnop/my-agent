@@ -145,6 +145,15 @@ type apiError struct {
 	} `json:"error"`
 }
 
+// ErrMalformedOutput marks a failed call where the server couldn't parse
+// what the model generated, so there is no response to return. Ollama does
+// this when a model writes a tool call in a broken format: it answers 500
+// ("XML syntax error on line 15: element <function> closed by </parameter>")
+// even though the server is fine. It's the model's failure, not an outage,
+// so callers can tell the two apart with errors.Is: an eval records it as a
+// failed run instead of stopping.
+var ErrMalformedOutput = errors.New("the server could not parse the model's output")
+
 // apiCallError carries the HTTP status code alongside the message so
 // CreateMessage can decide whether it's worth retrying.
 type apiCallError struct {
@@ -156,7 +165,25 @@ func (e *apiCallError) Error() string {
 	return fmt.Sprintf("messages api error (status %d): %s", e.statusCode, e.message)
 }
 
+// Is makes errors.Is(err, ErrMalformedOutput) work. The only signal is the
+// message, so this matches the one error Ollama is known to return for a
+// broken tool call.
+func (e *apiCallError) Is(target error) bool {
+	return target == ErrMalformedOutput && e.malformedOutput()
+}
+
+func (e *apiCallError) malformedOutput() bool {
+	return e.statusCode == http.StatusInternalServerError && strings.Contains(e.message, "XML syntax error")
+}
+
+// retryable is true for rate limits and server errors, except malformed
+// output: the same request tends to make the model write the same broken
+// call again (four attempts out of four, in the eval run that found it), so
+// a retry only adds backoff.
 func (e *apiCallError) retryable() bool {
+	if e.malformedOutput() {
+		return false
+	}
 	return e.statusCode == http.StatusTooManyRequests || e.statusCode >= 500
 }
 

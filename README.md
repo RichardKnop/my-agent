@@ -298,9 +298,13 @@ turn) gets the same line with an `error` field instead, and a failed model call 
 logs an `llm_error` event for its turn:
 
 ```json
-{"ts":"...","elapsed_ms":4100,"event":"llm_error","turn":3,"latency_ms":2050,"error":"messages api error (status 500): ..."}
+{"ts":"...","elapsed_ms":4100,"event":"llm_error","turn":3,"latency_ms":2050,"error":"messages api error (status 500): ...","malformed_output":false}
 {"ts":"...","elapsed_ms":4100,"event":"run_end","turns":3,"total_input_tokens":2400,"total_cache_read_input_tokens":0,"total_output_tokens":160,"budget_exhausted":false,"error":"turn 3: messages api error (status 500): ..."}
 ```
+
+`malformed_output` is true when the call failed because the server couldn't parse what
+the model wrote: Ollama answers 500 ("XML syntax error ...") when a model writes a tool
+call in a broken format. That's the model failing, not the server, and it isn't retried.
 
 This is deliberately the smallest possible version of agent observability. It's a flat file
 today; the shape (a span per LLM/tool call, with duration and attributes) is exactly what
@@ -397,7 +401,10 @@ under `traces/eval-<timestamp>/`. Two design points:
   points at the wrong service ("did inventory cause it?").
 - **Infrastructure failures aren't agent failures.** The client already retries 429s and
   5xx, so if a model call still fails, the eval stops instead of recording every
-  remaining run as a wrong answer.
+  remaining run as a wrong answer. The exception is a call that failed on the model's
+  output (`malformed_output` in the trace): the model broke the run, so it counts as a
+  failed run and the eval goes on. The first four-scenario baseline was stopped
+  halfway by exactly this, a qwen3-coder tool call Ollama couldn't parse.
 
 ## Roadmap (staged, one piece per session)
 
